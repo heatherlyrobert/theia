@@ -1,3 +1,43 @@
+/*===[[ HEADER GUARD ]]=======================================================*/
+/*········´ ´···············guard·´ ´·········································*/
+#ifndef     THEIA_guard
+#define     THEIA_guard             loaded
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2014 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT    \
+   "if you knowingly violate the spirit of these ideas, i suspect you might¦"    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+
+
+
+
 /*===============================[[ beg code ]]===============================*/
 /*===[[ ONE_LINERS ]]=========================================================*/
 /*                      ´·········1·········2·········3·········4·········5·········6·········7*/
@@ -37,15 +77,17 @@
 #define     P_CREATED   "2014-01"
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
-#define     P_VERMINOR  "1.0-, changed from hack to maintainable program."
-#define     P_VERNUM    "1.0h"
-#define     P_VERTXT    "updated for yURG testing and cleanup"
+#define     P_VERMINOR  "1.1-, update standard"
+#define     P_VERNUM    "1.1b"
+#define     P_VERTXT    "updated theia_back.c code, created CONFIG for mass-data, unit-tested all basics"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
 #define     P_REMINDER  "there are many better options, but i *own* every byte of this one"
 /*········· ··········· ´·····························´········································*/
 /*--------- 12345678901 ´123456789-123456789-123456789-123456789-123456789-123456789-123456789-*/
+
+
 
 /*===[[ HEADER ]]============================================================*/
 
@@ -122,10 +164,6 @@
  */
 
 
-/*===[[ HEADER GUARD ]]=======================================================*/
-#ifndef     YTHEIA
-#define     YTHEIA loaded
-
 /*===[[ STANDARD C LIBRARIES ]]===============================================*/
 #include    <stdio.h>        /* C_ANSI : strcpy, strlen, strchr, strcmp, ...  */
 #include    <string.h>       /* C_ANSI : printf, snprintf, fgets, fopen, ...  */
@@ -139,15 +177,12 @@
 /*---(custom core)-----------------------*/
 #include    <yURG.h>              /* heatherly urgent processing              */
 #include    <yLOG.h>              /* heatherly program logging                */
+#include    <yENV.h>
+#include    <yCONV.h>             /* human-accessable number formats          */
 #include    <ySTR.h>              /* heatherly string processing              */
 #include    <yEXEC.h>        /* CUSTOM : heatherly process execution          */
 #include    <yDLST_solo.h>
 #include    <yX11.h>
-
-
-
-
-
 
 
 
@@ -157,31 +192,30 @@
 
 typedef     struct cFORE    tFORE;
 struct cFORE {
-   char        f_abbr      [LEN_TERSE];
+   char        f_abbr      [LEN_SHORT];
    char        f_name      [LEN_LABEL];
    char        f_style;
    int         f_hex       [MAX_ENTRIES][LEN_TERSE];
    int         f_value     [MAX_ENTRIES];
 };
-extern tFORE  g_fores     [MAX_FORE];
-extern int    g_nfore;
-extern int    g_cfore;
+extern tFORE  G_fores     [MAX_FORE];
+extern int    G_nfore;
+extern int    G_cfore;
 
 
 
 #define     MAX_BACK         200
 typedef     struct cBACK     tBACK;
 struct cBACK {
-   char        b_abbr      [LEN_TERSE];
-   char        b_terse     [LEN_TERSE];
-   char        b_name      [LEN_LABEL];
-   char        b_hex       [LEN_TERSE];
-   int         b_value;
+   char        b_abbr      [LEN_SHORT];    /* 1-2 char, e.g., "p" for purple or "p-" for darker purple */
+   char        b_terse     [LEN_TERSE];    /* 5-6 char, e.g., "p_pur" or "p_pur-"                      */
+   char        b_name      [LEN_LABEL];    /* <20 char, e.g., "purple" or "purple (darker)"            */
+   char        b_hex       [LEN_TERSE];    /*   7 char, e.g., "õ490099" or "õ3f0066"                   */
+   int         b_value;                    /* b_hex converted into an integer                          */
 };
-extern tBACK  g_backs     [MAX_BACK];
-extern int    g_nback;
-extern int    g_cback;
-/*> char        g_backs   [52];                                                       <*/
+extern tBACK  G_backs     [MAX_BACK];
+extern int    G_nback;
+extern int    G_cback;
 
 
 
@@ -253,7 +287,8 @@ struct cACCESSOR {
 };
 extern tACCESSOR my;
 
-extern      char        unit_answer [LEN_RECD];
+extern char  unit_answer     [LEN_RECD];
+extern char  G_print         [LEN_RECD];
 
 char       *ySTR_trim          (char *a_source, char a_mode);
 #define     ySTR_HEAD      'h'
@@ -279,30 +314,59 @@ char        PROG_dusk               (void);
 /*---(shutdown)-------------*/
 char        PROG__end               (void);
 char        PROG_shutdown           (void);
-/*---(testing)--------------*/
-char*       PROG__unit_title        (void);
-char        PROG__unit_quiet        (void);
-char        PROG__unit_loud         (void);
-char        PROG__unit_end          (void);
 /*---(done)-----------------*/
 
 
 char        CONF_read               (void);
 
-/*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
-char        BACK_purge              (void);
-char        BACK_by_abbr            (cchar a_abbr [LEN_TERSE]);
-char        BACK_handler            (cchar a_recd [LEN_RECD]);
-char        BACK_set                (cchar a_abbr [LEN_TERSE]);
+
+
+/*===[[ theia_back.c ]]=============(10)======================================*/
+/*········´ ´·············program·´ ´·········································*/
+char        BACK__purge             (void);
+char        BACK_init               (void);
+char        BACK_wrap               (void);
+/*········´ ´··············search·´ ´·········································*/
+short       BACK_count              (void);
+char        BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+/*········´ ´··············create·´ ´·········································*/
+char        BACK_handler            (char a_recd [LEN_RECD]);
+/*········´ ´·············setting·´ ´·········································*/
+char        BACK_set                (char a_abbr [LEN_SHORT]);
+char        BACK_check              (char r_abbr [LEN_SHORT]);
+/*········´ ´···········reporting·´ ´·········································*/
+char*       BACK__entry             (int n);
 char        BACK_report             (FILE *f);
-char        BACK__unit_force        (char a_abbr [LEN_TERSE], char a_terse [LEN_TERSE], char a_name [LEN_LABEL], char a_hex [LEN_TERSE]);
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
+/*===[[ theia_fore.c ]]=============(10)======================================*/
+/*········´ ´·············program·´ ´·········································*/
+char        FORE__purge             (void);
+char        FORE_init               (void);
+char        FORE_wrap               (void);
+/*········´ ´··············search·´ ´·········································*/
+short       FORE_count              (void);
+char        FORE_by_abbr            (char a_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_range, char d_entry [LEN_HUND]);
+/*········´ ´··············create·´ ´·········································*/
+char        FORE_handler            (char a_recd [LEN_RECD]);
+/*········´ ´·············setting·´ ´·········································*/
+char        FORE_set                (char a_abbr [LEN_SHORT]);
+char        FORE_check              (char r_abbr [LEN_SHORT]);
+/*········´ ´···········reporting·´ ´·········································*/
+char*       FORE__entry             (int n);
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
+
+
+
 char*       BACK__unit              (char *a_question, int n);
 
 
-char        FORE_purge              (void);
-char        FORE_by_abbr            (cchar a_abbr  [LEN_TERSE]);
 char        FORE_create             (cchar a_recd [LEN_RECD]);
-char        FORE_set                (cchar a_abbr  [LEN_TERSE]);
 char*       FORE__unit              (char *a_question, int n);
 
 

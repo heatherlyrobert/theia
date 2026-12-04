@@ -1,6 +1,44 @@
-#include   "theia.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "theia.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2014 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT    \
+   "if you knowingly violate the spirit of these ideas, i suspect you might¦"    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+
+
 
 tACCESSOR my;
+char  G_print   [LEN_RECD]  = "";
+
 
 
 /*====================------------------------------------====================*/
@@ -49,6 +87,7 @@ PROG__header            (void)
    DEBUG_PROG   yLOG_info     ("yURG"    , yURG_version      ());
    DEBUG_PROG   yLOG_info     ("ySTR"    , ySTR_version      ());
    DEBUG_PROG   yLOG_info     ("yLOG"    , yLOGS_version     ());
+   DEBUG_PROG   yLOG_info     ("yENV"    , yENV_version      ());
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit  (__FUNCTION__);
    return 0;
@@ -142,8 +181,8 @@ PROG__init              (int a_argc, char *a_argv [])
       return rce;
    }
    /*---(initialize)---------------------*/
-   FORE_purge ();
-   BACK_purge ();
+   FORE_init  ();
+   BACK_init  ();
    RUN_purge  ();
    my.identify = '·';
    my.theme    = 0;
@@ -152,8 +191,6 @@ PROG__init              (int a_argc, char *a_argv [])
    ystrlcpy (my.back_req, "·", LEN_TERSE);
    ystrlcpy (my.fore_req, "·", LEN_TERSE);
    my.custom   = -1;
-   g_nback     = 0;
-   g_cback     = 0;
    my.desk     = -1;
    my.scale    = 0.333;
    my.ygrid    = 1;
@@ -294,7 +331,7 @@ PROG__begin             (void)
    if (my.identify == 'y') {
       printf ("identifying\n");
       system ("wmctrl -l -G | grep \"Eterm 0.9.7\" | grep \"0    0    .... 20  \" > /tmp/theia.txt");
-      c = yURG_lines (x_file);
+      c = yENV_lines (x_file);
       if (c > 0)  f = fopen (x_file, "rt");
       if (f != NULL) {
          printf ("theia --identify\n");
@@ -490,12 +527,12 @@ PROG_dusk               (void)
       if (strcmp (my.back_req, "·") != NULL || strcmp (my.fore_req, "·") != NULL) {
          n = RUN_by_eterm (my.eterm);
          if (strcmp (my.back_req, "·") != NULL) {
-            m = BACK_by_abbr  (my.back_req);
-            ystrlcpy (g_runs [n].r_back, g_backs [m].b_terse, LEN_TERSE);
+            m = BACK_by_abbr  (my.back_req, NULL, NULL, NULL, NULL, NULL);
+            ystrlcpy (g_runs [n].r_back, G_backs [m].b_terse, LEN_TERSE);
          }
          if (strcmp (my.fore_req, "·") != NULL) {
-            m = FORE_by_abbr (my.fore_req);
-            ystrlcpy (g_runs [n].r_fore, g_fores [m].f_abbr, LEN_TERSE);
+            m = FORE_by_abbr (my.fore_req, NULL, NULL, NULL);
+            ystrlcpy (g_runs [n].r_fore, G_fores [m].f_abbr, LEN_TERSE);
          }
          RUN_write (FILE_RUNTIME);
       }
@@ -541,87 +578,3 @@ PROG_shutdown           (void)
    DEBUG_PROG   yLOGS_end    ();
    return 0;
 }
-
-
-
-
-/*====================------------------------------------====================*/
-/*===----                          unit testing                        ----===*/
-/*====================------------------------------------====================*/
-void  o___UNITTEST________o () { return; }
-
-static char  s_print  [LEN_HUND] = "";
-
-char*
-PROG__unit_title        (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        n           =    0;
-   char        x_name      [LEN_HUND]  = "";
-   char        x_desk      =    0;
-   int         x_eterm     =   -1;
-   /*---(begin)--------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(check terminal type)------------*/
-   rc = RUN_read   (FILE_RUNTIME);
-   sleep (1);
-   printf ("\e]2;testing");
-   sleep (1);
-   printf ("\e[9n");
-   sleep (1);
-   rc = RUN_gather ();
-   DEBUG_PROG   yLOG_value    ("run"       , rc);
-   rc = yEXEC_find_my_eterm (getpid (), &(x_eterm));
-   DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
-      return "can't find eterm";
-   }
-   DEBUG_PROG   yLOG_value    ("eterm"     , x_eterm);
-   rc = RUN_by_eterm (x_eterm);
-   DEBUG_PROG   yLOG_value    ("by_eterm"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
-      return "can't get eterm record";
-   }
-   n = rc;
-   /*> if (r_eterm != NULL)  *r_eterm = x_eterm;                                      <*/
-   /*> if (r_title != NULL)  ystrlcpy (r_title, g_runs [n].r_title, LEN_HUND);        <*/
-   ystrlcpy (s_print, g_runs [n].r_title, LEN_HUND);
-   rc = RUN_write  (FILE_RUNTIME);
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return s_print;
-}
-
-char
-PROG__unit_quiet   (void)
-{
-   char        rc          =    0;
-   int         x_argc      =    1;
-   char       *x_argv [1]  = { "theia" };
-   rc = PROG_urgents   (x_argc, x_argv);
-   rc = PROG_startup   (x_argc, x_argv);
-   return rc;
-}
-
-char
-PROG__unit_loud    (void)
-{
-   char        rc          =    0;
-   int         x_argc      =    5;
-   char       *x_argv [5]  = { "theia_debug", "@@kitchen" , "@@ydesk"  , "@@yexec", "@@yx11"  };
-   rc = PROG_urgents   (x_argc, x_argv);
-   rc = PROG_startup   (x_argc, x_argv);
-   return rc;
-}
-
-char       /*----: set up program urgents/debugging --------------------------*/
-PROG__unit_end     (void)
-{
-   /*> PROG_shutdown  ();                                                             <+/   <*/
-   return 0;
-}
-

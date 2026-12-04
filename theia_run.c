@@ -1,4 +1,38 @@
-#include   "theia.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "theia.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2014 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT    \
+   "if you knowingly violate the spirit of these ideas, i suspect you might¦"    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 
@@ -287,7 +321,7 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
             ystrldchg (x_hex , '0', '·', LEN_LABEL);
             if (x_hex [3] == '·')  x_hex [3] = '0';
             ystrldchg (x_field, '·', '0', LEN_LABEL);
-            ystrl2hex (x_field, &v, LEN_LABEL);
+            yconv_2hex (x_field, NULL, &v);
             x_ref = v;
          } else {
             DEBUG_CONF   yLOG_note    ("long value");
@@ -579,7 +613,7 @@ RUN__stacking         (char a_unit)
     *>    /+---(handle)----------------------+/                                                                                  <* 
     *>    l = strlen (p);                                                                                                        <* 
     *>    DEBUG_FILE   yLOG_complex ("p"         , "%2d %2då%sæ", c, l, p);                                                      <* 
-    *>    ystrl2hex (p, &v, LEN_LABEL);                                                                                           <* 
+    *>    yconv_2hex (p, NULL, &v);                                                                                                      <* 
     *>    DEBUG_FILE   yLOG_value   ("v"         , v);                                                                           <* 
     *>    n = RUN_by_winid (v);                                                                                                    <* 
     *>    if (n >= 0)  g_runs [n].r_stack = c;                                                                                     <* 
@@ -696,7 +730,7 @@ RUN_write             (cchar a_name [LEN_PATH])
       if (i % 5 == 0)  fprintf (f, "#-epid  -back-  fg  ---ref---  st  dt  ---title--------------------------------------------------------------------------------------------  t  ---terse------------  left  topp  s  l  wide  tall  z \n");
       if (g_runs [i].r_winid == 0)  strcpy (t, "·");
       else {
-         ystrl4hex (g_runs [i].r_winid, t, 4, 'x', LEN_LABEL);
+         yconv_4hex (NULL, g_runs [i].r_winid, LEN_LABEL, 'x', '4', t);
          ystrldchg (t, '0', '·', LEN_LABEL);
          if (t [3] == '·')  t [3] = '0';
       }
@@ -743,7 +777,7 @@ RUN__unit_force         (short a_eterm, char a_hint [LEN_SHORT], char a_back [LE
    ystrlcpy  (g_runs [g_nrun].r_fore , a_fore , LEN_TERSE);
    ystrlcpy  (g_runs [g_nrun].r_hex  , a_hex  , LEN_TERSE);
    ystrldchg (g_runs [g_nrun].r_hex, '0', '·' , LEN_TERSE);
-   ystrl2hex (a_hex, &v, LEN_TERSE);
+   yconv_2hex (a_hex, NULL, &v);
    g_runs [g_nrun].r_winid = v;
    ystrlcpy  (g_runs [g_nrun].r_terse, a_terse, LEN_LABEL);
    ++g_nrun;

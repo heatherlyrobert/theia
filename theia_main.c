@@ -1,4 +1,39 @@
-#include   "theia.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "theia.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2014 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT    \
+   "if you knowingly violate the spirit of these ideas, i suspect you might¦"    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+
 
 
 char
@@ -131,33 +166,33 @@ main_OLD           (int a_argc, char *a_argv [])
    /*> if (strcmp ("00", my.fore) != 0)     THEME_find   (my.fore);                   <*/
    /*> if (strchr ("*-", my.back) == NULL)  BACK_find    (my.back);               <*/
    /*---(set environment)----------------*/
-   if (my.report == 'x' && g_cback   >  0)  {
+   if (my.report == 'x' && G_cback   >  0)  {
       printf ("export theia_tint=\"%2.2s § %-6.6s § %-12.12s § %-7.7s § %9d §\";\n",
-            g_backs [g_cback].b_abbr, g_backs [g_cback].b_terse, g_backs [g_cback].b_name,
-            g_backs [g_cback].b_hex , g_backs [g_cback].b_value);
-      /*> printf ("export theia_1_abbr=%c;\n" , g_backs [g_cback].key);                  <* 
-       *> printf ("export theia_2_color=%s\n", g_backs [g_cback].color);                 <* 
-       *> printf ("export theia_3_hex=%06x;\n", g_backs [g_cback].b_hex);                  <*/
+            G_backs [G_cback].b_abbr, G_backs [G_cback].b_terse, G_backs [G_cback].b_name,
+            G_backs [G_cback].b_hex , G_backs [G_cback].b_value);
+      /*> printf ("export theia_1_abbr=%c;\n" , G_backs [G_cback].key);                  <* 
+       *> printf ("export theia_2_color=%s\n", G_backs [G_cback].color);                 <* 
+       *> printf ("export theia_3_hex=%06x;\n", G_backs [G_cback].b_hex);                  <*/
    }
    if (my.report == 'x' && my.theme  > 0)  {
       printf ("export theia_text=\"%c § %-2.2s § %-16.16s §\";\n",
-            g_fores [my.theme].f_style, g_fores [my.theme].f_abbr , g_fores [my.theme].f_name);
-      /*> printf ("export theia_5_ref=%s;¦"  , g_fores [my.theme].f_abbr);              <* 
-       *> printf ("export theia_6_name=%s;¦" , g_fores [my.theme].f_name);               <* 
-       *> printf ("export theia_7_style=%c;¦", g_fores [my.theme].f_style);              <*/
+            G_fores [my.theme].f_style, G_fores [my.theme].f_abbr , G_fores [my.theme].f_name);
+      /*> printf ("export theia_5_ref=%s;¦"  , G_fores [my.theme].f_abbr);              <* 
+       *> printf ("export theia_6_name=%s;¦" , G_fores [my.theme].f_name);               <* 
+       *> printf ("export theia_7_style=%c;¦", G_fores [my.theme].f_style);              <*/
    }
    if (my.report == 'x')  return 0;
    /*---(set back)-----------------------*/
    /*> if (my.back_req == '*') {                                                                <* 
-    *>    for (i = 1; i < g_nback; ++i) {                                                       <* 
-    *>       /+> BACK_find    (g_backs [i]);                                              <+/   <* 
+    *>    for (i = 1; i < G_nback; ++i) {                                                       <* 
+    *>       /+> BACK_find    (G_backs [i]);                                              <+/   <* 
     *>       /+> BACK_set      ();                                                        <+/   <* 
-    *>       printf ("%c  %s\n", g_backs [i].abbr, g_backs [i].name);                           <* 
+    *>       printf ("%c  %s\n", G_backs [i].abbr, G_backs [i].name);                           <* 
     *>       usleep (750000);                                                                   <* 
     *>    }                                                                                     <* 
     *>    return 0;                                                                             <* 
     *> }                                                                                        <*/
-   if (g_cback   >  0)  {
+   if (G_cback   >  0)  {
       /*> BACK_set      ();                                                           <*/
       RUNTIME_write ();
    }

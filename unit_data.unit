@@ -1,0 +1,231 @@
+
+
+
+#23456789-12  123456789-123456789-123456789-12345  123456789-123456789-123456  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-123456789- 
+#==(verb)===  ===========(description)===========  =====(function)===========  ========================(arguments)=================================================================  ==(test)==  ==========================(results)=================================================================  ========(var)======= 
+GLOBAL   -A-  verify initial state                 initial_state               å············æ  ·                                                                                                                                                                                                       
+
+   COND       verify initial state                                               - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((aa.001))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     get      ... check count                      RUN__unit                   "count"               , 0                                                                             s_equal     RUN count        : 0                                                                                 
+     get      ... check entry                      RUN__unit                   "entry"               , 0                                                                             s_equal     RUN entry   ( 0) : 0       ·   ·       ·   ·           ·  ·             ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 1                                                                             s_equal     RUN entry   ( 1) : 0       ·   ·       ·   ·           ·  ·             ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 2                                                                             s_equal     RUN entry   ( 2) : 0       ·   ·       ·   ·           ·  ·             ¬¬¬¬¬¬¬¬¬¬                            
+
+
+
+#23456789-12  123456789-123456789-123456789-12345  123456789-123456789-123456  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-123456789- 
+#==(verb)===  ===========(description)===========  =====(function)===========  ========================(arguments)=================================================================  ==(test)==  ==========================(results)=================================================================  ========(var)======= 
+GLOBAL   -B-  small population of data             small_data                  å············æ  ·                                                                                                                                                                                                       
+
+   COND       create a small data set                                            - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     exec     force run entry                      RUN__unit_force             12345    , "bx"   , "p_pur·"   , "95"   , "õ00400040"   , "testing"                                   i_equal     0                                                                                                    
+     exec     force run entry                      RUN__unit_force             9876     , "qt"   , "f_for+"   , "92"   , "õ01a00040"   , "oops"                                      i_equal     0                                                                                                    
+     exec     force run entry                      RUN__unit_force             369      , "aa"   , "r_red]"   , "30"   , "õ03400040"   , "test"                                      i_equal     0                                                                                                    
+     exec     force run entry                      RUN__unit_force             963      , "cd"   , "b_blu-"   , "03"   , "õ00600040"   , "theia"                                     i_equal     0                                                                                                    
+
+   COND       verify results                                                     - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.004))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     get      ... check count                      RUN__unit                   "count"               , 0                                                                             s_equal     RUN count        : 4                                                                                 
+     get      ... check entry                      RUN__unit                   "entry"               , 0                                                                             s_equal     RUN entry   ( 0) : 12345   bx  p_pur·  95  õ··4···4·   ·  testing       ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 1                                                                             s_equal     RUN entry   ( 1) : 9876    qt  f_for+  92  õ·1a···4·   ·  oops          ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 2                                                                             s_equal     RUN entry   ( 2) : 369     aa  r_red]  30  õ·34···4·   ·  test          ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 3                                                                             s_equal     RUN entry   ( 3) : 963     cd  b_blu-  03  õ··6···4·   ·  theia         ¬¬¬¬¬¬¬¬¬¬                            
+     get      ... check entry                      RUN__unit                   "entry"               , 4                                                                             s_equal     RUN entry   ( 4) : 0       ·   ·       ·   ·           ·  ·             ¬¬¬¬¬¬¬¬¬¬                            
+
+
+
+#23456789-12  123456789-123456789-123456789-12345  123456789-123456789-123456  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-  123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-  123456789-123456789- 
+#==(verb)===  ===========(description)===========  =====(function)===========  ========================(arguments)=================================================================  ==(test)==  ==========================(results)=================================================================  ========(var)======= 
+CONFIG   -ê-  version of global config             config                      åbB·fF·gG·aA·········æ  b=back_sample··, B=back_all·····, f=fore_sample··, F=fore_all·····, g=geom_sample··, G=geom_all·····, a=all_sample···, A=all_all······
+   local      create working variable              - - - - - - - - - - - - -   char   *x_config      = "/tmp/theia.conf";                                                                                                                                                                                 
+
+   COND       background start                                     - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     exec     remove config file                   yENV_rm                     x_config                                                                                              c_equal     '-'                                                                                                  
+     exec     create config file                   yENV_touch                  x_config                                                  , "root"  , "root"  , "0600"                c_equal     'r'                                                                                                  
+     file     read for writing                     - - - - - - - - - - - - -   [[ x_config ]]                                                                                                                                                                                                             
+
+   COND       åbB·······aAæ background -- brown                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   #!/usr/local/bin/theia
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   #  theia-euryphaessa (wide-shinning) eterm configuration and tracking
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(brown)---------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § w[ § w_bro[ § brown (deep)         § õ331a05 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § w- § w_bro- § brown (darker)       § õ663311 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § w  § w_brow § brown                § õ994422 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § w+ § w_bro+ § brown (lighter)      § õcc6633 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § w] § w_bro] § brown (bright)       § õff9944 §
+
+   COND       åbB·······aAæ background -- red                                    - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(red)-----------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § r[ § r_red[ § red (deep)           § õ770000 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § r- § r_red- § red (darker)         § õaa0000 §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § r  § r_redd § red                  § õdd0000 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § r+ § r_red+ § red (lighter)        § õff3333 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § r] § r_red] § red (bright)         § õff6666 §
+
+   COND       åbB·······aAæ background -- orange                                 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(orange)--------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § o[ § o_ora[ § orange (deep)        § õ331100 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § o- § o_ora- § orange (darker)      § õ662200 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § o  § o_oran § orange               § õ993300 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § o+ § o_ora+ § orange (lighter)     § õcc5500 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § o] § o_ora] § orange (bright)      § õff7700 §
+
+   COND       åbB·······aAæ background -- gold                                   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(gold)----------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § d[ § d_gol[ § gold (deep)          § õ331100 §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § d- § d_gol- § gold (darker)        § õ663300 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § d  § d_gold § gold                 § õ996600 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § d+ § d_gol+ § gold (lighter)       § õcc9900 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § d] § d_gol] § gold (bright)        § õffbb00 §
+
+   COND       åbB·······aAæ background -- yellow                                 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(yellow)--------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § y[ § y_yel[ § yellow (deep)        § õ333300 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § y- § y_yel- § yellow (darker)      § õ666600 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § y  § y_yell § yellow               § õ999900 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § y+ § y_yel+ § yellow (lighter)     § õcccc00 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § y] § y_yel] § yellow (bright)      § õffff00 §
+
+   COND       åbB·······aAæ background -- apple                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(apple)---------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § a[ § a_app[ § apple (deep)         § õ113300 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § a- § a_app- § apple (darker)       § õ336600 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § a  § a_appl § apple                § õ559900 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § a+ § a_app+ § apple (lighter)      § õ88bb00 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § a] § a_app] § apple (bright)       § õaaee00 §
+
+   COND       åbB·······aAæ background -- green                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(green)---------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § g[ § g_grn[ § green (deep)         § õ003300 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § g- § g_grn- § green (darker)       § õ006600 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § g  § g_gree § green                § õ009900 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § g+ § g_grn+ § green (lighter)      § õ00cc00 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § g] § g_grn] § green (bright)       § õ00ff00 §
+
+   COND       åbB·······aAæ background -- forest                                 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(forest)--------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § f[ § f_for[ § forest (deep)        § õ002211 §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § f- § f_for- § forest (darker)      § õ004422 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § f  § f_fore § forest               § õ007733 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § f+ § f_for+ § forest (lighter)     § õ00aa66 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § f] § f_for] § forest (bright)      § õ00dd99 §
+
+   COND       åbB·······aAæ background -- turquoise                              - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(turquoise)-----------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § t[ § t_tur[ § turquoise (deep)     § õ002222 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § t- § t_tur- § turquoise (darker)   § õ004444 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § t  § t_turq § turquoise            § õ006666 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § t+ § t_tur+ § turquoise (lighter)  § õ009999 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § t] § t_tur] § turquoise (bright)   § õ00cccc §
+
+   COND       åbB·······aAæ background -- cyan                                   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(cyan)----------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § n[ § n_cya[ § cyan (deep)          § õ000033 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § n- § n_cya- § cyan (darker)        § õ002266 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § n  § n_cyan § cyan                 § õ004499 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § n+ § n_cya+ § cyan (lighter)       § õ0066cc §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § n] § n_cya] § cyan (bright)        § õ0088ff §
+
+   COND       åbB·······aAæ background -- blue                                   - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(blue)----------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § b[ § b_blu[ § blue (deep)          § õ000077 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § b- § b_blu- § blue (darker)        § õ0000aa §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § b  § b_blue § blue                 § õ0000dd §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § b+ § b_blu+ § blue (lighter)       § õ3333ff §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § b] § b_blu] § blue (bright)        § õ6666ff §
+
+   COND       åbB·······aAæ background -- purple                                 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(purple)--------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § p[ § p_pur[ § purple (deep)        § õ1d0033 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § p- § p_pur- § purple (darker)      § õ3f0066 §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § p  § p_purp § purple               § õ490099 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § p+ § p_pur+ § purple (lighter)     § õ6600cc §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § p] § p_pur] § purple (bright)      § õ8800ff §
+
+   COND       åbB·······aAæ background -- eggplant                               - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(eggplant)------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § e[ § e_egg[ § eggplant (deep)      § õ550055 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § e- § e_egg- § eggplant (darker)    § õ770077 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § e  § e_eggp § eggplant             § õ990099 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § e+ § e_egg+ § eggplant (lighter)   § õbb00bb §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § e] § e_egg] § eggplant (bright)    § õdd00dd §
+
+   COND       åbB·······aAæ background -- magenta                                - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(magenta)-------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § m[ § m_mag[ § magenta (deep)       § õ33001d §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § m- § m_mag- § magenta (darker)     § õ66003f §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § m  § m_mage § magenta              § õ990049 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § m+ § m_mag+ § magenta (lighter)    § õcc0066 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § m] § m_mag] § magenta (bright)     § õff0088 §
+
+   COND       åbB·······aAæ background -- crimson                                - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(crimson)-------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § c[ § c_cri[ § crimson (deep)       § õ331122 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § c- § c_cri- § crimson (darker)     § õ662244 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § c  § c_crim § crimson              § õ993366 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § c+ § c_cri+ § crimson (lighter)    § õcc5588 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § c] § c_cri] § crimson (bright)     § õff77aa §
+
+   COND       åbB·······aAæ background -- velvet                                 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(velvet)--------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § v[ § v_vel[ § velvet (deep)        § õ331133 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § v- § v_vel- § velvet (darker)      § õ662266 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § v  § v_velv § velvet               § õ994499 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § v+ § v_vel+ § velvet (lighter)     § õbb66bb §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § v] § v_vel] § velvet (bright)      § õee88ee §
+
+   COND       åbB·······aAæ background -- steel                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(steel)---------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § s[ § s_ste[ § steel (deep)         § õ222222 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § s- § s_ste- § steel (darker)       § õ444444 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § s  § s_stee § steel                § õ666666 §
+     append   åbB········Aæ ... add a record       - - - - - - - - - - - - -   background § s+ § s_ste+ § steel (lighter)      § õ888888 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § s] § s_ste] § steel (bright)       § õaaaaaa §
+
+   COND       åbB·······aAæ background -- other                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ##---(other)---------------------------------------------##
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   # rec type § ab § -terse § ---name------------- § --hex-- §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § k  § k_blac § black                § õ000000 §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   background § x  § x_clea § clear                § õffffff §
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ²
+     append   å·B········Aæ ... add a record       - - - - - - - - - - - - -   ## end-of-file.
+
+   COND       åbB·······aAæ background - VERIFY                                  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -   ((02.003))  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  
+     exec     åb··········æ ... check lines        yENV_lines                  x_config                                                                                              z_equal     7                                                                                                    
+     exec     å·B·········æ ... check lines        yENV_lines                  x_config                                                                                              z_equal     145                                                                                                  
+
+

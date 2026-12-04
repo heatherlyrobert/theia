@@ -1,4 +1,39 @@
-#include   "theia.h"
+/*============================[[    beg-code    ]]============================*/
+/*········´ ´·············headers·´ ´·········································*/
+#include    "theia.h"
+/*········´ ´·····················´ ´·········································*/
+
+
+
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+
+#define  P_COPYRIGHT   \
+   "copyright (c) 2014 robert.s.heatherly at balsashrike at gmail dot com"
+
+#define  P_LICENSE     \
+   "the only place you could have gotten this code is my github, my website,¦"   \
+   "or illegal sharing. given that, you should be aware that this is GPL licensed."
+
+#define  P_COPYLEFT    \
+   "the GPL COPYLEFT REQUIREMENT means any modifications or derivative works¦"   \
+   "must be released under the same GPL license, i.e, must be free and open."
+
+#define  P_INCLUDE     \
+   "the GPL DOCUMENTATION REQUIREMENT means that you must include the original¦" \
+   "copyright notice and the full licence text with any resulting anything."
+
+#define  P_AS_IS       \
+   "the GPL NO WARRANTY CLAUSE means the software is provided without any¦"      \
+   "warranty and the author cannot be held liable for damages."
+
+#define  P_THEFT    \
+   "if you knowingly violate the spirit of these ideas, i suspect you might¦"    \
+   "find any number of freedom-minded hackers may take it quite personally ;)"
+
+/*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
+
 
 
 static char        comp_ord [20] = {  0,  1,  3,  2,  4,  6,  5,  7 };
@@ -47,16 +82,19 @@ RPTG__single            (char n, char a_fg, char a_bg, char a_style)
    if      (a_bg >=  8) { printf ("\e[5;4%dm"  , a_bg - 8);               }
    else if (a_bg >=  0) { printf ("\e[4%dm"    , a_bg);                   }
    /*---(prepare hex)--------------------*/
-   sprintf (s, "%-6.6x", g_fores [n].f_hex [a_fg]);
-   sprintf (t, "%-6.6x", g_fores [n].f_hex [a_bg]);
+   if (a_fg >= 0)  sprintf (s, "%-6.6x", G_fores [n].f_hex [a_fg]);
+   if (a_bg >= 0)  sprintf (t, "%-6.6x", G_fores [n].f_hex [a_bg]);
    switch (a_style) {
    case 1 :
-      switch (g_fores [n].f_style) {
-      case 'a'  :  printf (" %-5.5s ", artistic [a_fg]);  break;
-      case 'm'  :  printf (" %-5.5s ", mega_txt [a_fg]);  break;
-      case 'f'  :  printf (" %-5.5s ", full_txt [a_fg]);  break;
-      case 'c'  :  printf (" %-5.5s ", colo_txt [a_fg]);  break;
-      default   :  printf (" %-5.5s ", comp_txt [a_fg]);  break;
+      if (a_fg < 0)  printf (" white ");
+      else {
+         switch (G_fores [n].f_style) {
+         case 'a'  :  printf (" %-5.5s ", artistic [a_fg]);  break;
+         case 'm'  :  printf (" %-5.5s ", mega_txt [a_fg]);  break;
+         case 'f'  :  printf (" %-5.5s ", full_txt [a_fg]);  break;
+         case 'c'  :  printf (" %-5.5s ", colo_txt [a_fg]);  break;
+         default   :  printf (" %-5.5s ", comp_txt [a_fg]);  break;
+         }
       }
       break;
    case 2 :
@@ -81,7 +119,7 @@ char
 RPTG__layout       (char n, char a_fg, char a_type)
 {
    char        b           =    7;
-   char        s           = g_fores [n].f_style;
+   char        s           = G_fores [n].f_style;
    switch (s) {
    case 'a'  :  b = 7;  break;
    case 'm'  :  b = 7;  break;
@@ -89,7 +127,7 @@ RPTG__layout       (char n, char a_fg, char a_type)
    case 'c'  :  b = 6;  break;
    default   :  b = 7;  break;
    }
-   /*> if (g_fores [n].f_style != 'c') {                                           <*/
+   /*> if (G_fores [n].f_style != 'c') {                                           <*/
    printf (" ");
    RPTG__single (n, a_fg +  8, -1      , a_type);
    if (s == 'c') {
@@ -116,48 +154,52 @@ RPTG__layout       (char n, char a_fg, char a_type)
    RPTG__single (n, 0       , a_fg + 8, a_type);
    RPTG__single (n, 0    + 8, a_fg    , a_type);
    printf (" ");
+
+   RPTG__single (n, -1      , a_fg +  8, a_type);
+   RPTG__single (n, -1      , a_fg     , a_type);
+
    /*> RPTG__single (n, a_fg + 8,        2, a_type);                                   <*/
    /*> RPTG__single (n, a_fg + 8,        4, a_type);                                   <*/
    /*     0        1        2        3        4        5        6        7   */
    /*> "d.brn", "d.red", "d.grn", "d.yel", "d.blu", "d.pur", "d.ora", "d.cri",        <*/
-   switch (a_fg) {
-   case 0 :
-      RPTG__single (n, a_fg    , 2 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 2       , a_type);
-      break;
-   case 1 :
-      RPTG__single (n, a_fg    , 4 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 4       , a_type);
-      break;
-   case 6 : /* orange  */
-      RPTG__single (n, a_fg    , 5 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 5       , a_type);
-      break;
-   case 3 : /* yellow  */
-      RPTG__single (n, a_fg    , 7 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 7       , a_type);
-      break;
-   case 2 : /* green   */
-      RPTG__single (n, a_fg    , 0 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 0       , a_type);
-      break;
-   case 4 : /* blue    */
-      RPTG__single (n, a_fg    , 1 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 1       , a_type);
-      break;
-   case 5 : /* purple  */
-      RPTG__single (n, a_fg    , 6 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 6       , a_type);
-      break;
-   case 7 : /* crimson */
-      RPTG__single (n, a_fg    , 3 + 8   , a_type);
-      RPTG__single (n, a_fg + 8, 3       , a_type);
-      break;
-   default :
-      RPTG__single (n, a_fg + 8,        5, a_type);
-      RPTG__single (n, a_fg + 8,        7, a_type);
-      break;
-   }
+   /*> switch (a_fg) {                                                                <* 
+    *> case 0 :                                                                       <* 
+    *>    RPTG__single (n, a_fg    , 2 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 2       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 1 :                                                                       <* 
+    *>    RPTG__single (n, a_fg    , 4 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 4       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 6 : /+ orange  +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 5 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 5       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 3 : /+ yellow  +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 7 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 7       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 2 : /+ green   +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 0 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 0       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 4 : /+ blue    +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 1 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 1       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 5 : /+ purple  +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 6 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 6       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> case 7 : /+ crimson +/                                                         <* 
+    *>    RPTG__single (n, a_fg    , 3 + 8   , a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8, 3       , a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> default :                                                                      <* 
+    *>    RPTG__single (n, a_fg + 8,        5, a_type);                               <* 
+    *>    RPTG__single (n, a_fg + 8,        7, a_type);                               <* 
+    *>    break;                                                                      <* 
+    *> }                                                                              <*/
    /*> } else {                                                                       <* 
     *>    RPTG__single (n, a_fg + 8, -1      , a_type);                                <* 
     *>    RPTG__single (n, a_fg    , a_fg + 8, a_type);                                <* 
@@ -186,7 +228,7 @@ REPORT_quarter     (char *a_refno)
    char        x_fg        =    0;
    DEBUG_PROG  yLOG_enter   (__FUNCTION__);
    DEBUG_PROG  yLOG_info    ("a_refno"   , a_refno);
-   n = FORE_by_abbr (a_refno);
+   n = FORE_by_abbr (a_refno, NULL, NULL, NULL);
    DEBUG_PROG  yLOG_value   ("n"         , n);
    if (n < 0)  n = 0;
    --rce;  if (n < 0) {
@@ -194,10 +236,10 @@ REPORT_quarter     (char *a_refno)
       return rce;
    }
    printf ("theia-euryphaessa (wide-shinning) terminal configuration for ansi 16-color terms\n");
-   printf ("assortment of consistently nice contrasts           scheme [%s/%c] %s\n", g_fores  [n].f_abbr, g_fores [n].f_style, g_fores [n].f_name);
+   printf ("assortment of consistently nice contrasts           scheme [%s/%c] %s\n", G_fores  [n].f_abbr, G_fores [n].f_style, G_fores [n].f_name);
    printf ("\n");
    for (i = 0;  i < 8; ++i) {
-      switch (g_fores [n].f_style) {
+      switch (G_fores [n].f_style) {
       case 'a'  :  x_fg = arti_ord [i];  break;
       case 'm'  :  x_fg = mega_ord [i];  break;
       case 'f'  :  x_fg = full_ord [i];  break;
