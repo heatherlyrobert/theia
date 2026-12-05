@@ -161,7 +161,7 @@ main_OLD           (int a_argc, char *a_argv [])
     *> }                                                                              <*/
    /*> printf ("before SCHEMES_read\n");                                           <*/
    /*---(get schemes)--------------------*/
-   rc = CONF_read ();
+   rc = CONF_read (FILE_SCHEMES);
    DEBUG_PROG   yLOG_value   ("schemes"   , rc);
    /*> if (strcmp ("00", my.fore) != 0)     THEME_find   (my.fore);                   <*/
    /*> if (strchr ("*-", my.back) == NULL)  BACK_find    (my.back);               <*/

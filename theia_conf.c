@@ -42,7 +42,7 @@
 
 
 char         /*--> read all schemes from source file -----[ ------ [ ------ ]-*/
-CONF_read          (void)
+CONF_read               (char a_file [LEN_PATH])
 {
    /*---(locals)-----------+-----------+-*/
    FILE       *f           = NULL;          /* file handle for source file    */
@@ -54,7 +54,7 @@ CONF_read          (void)
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
    /*---(open file)----------------------*/
-   f = fopen(FILE_SCHEMES, "r");
+   f = fopen (a_file, "r");
    --rce;  if (f == NULL) {
       DEBUG_CONF   yLOG_exit    (__FUNCTION__);
       return rce;
@@ -69,6 +69,7 @@ CONF_read          (void)
       x_len = strlen (x_recd);
       if (x_len <= 0)                  continue;
       x_recd [--x_len] = '\0';
+      DEBUG_CONF   yLOG_info    ("x_recd"    , x_recd);
       /*---(filter non-scheme lines)-----*/
       if (x_len <= 0)                  continue;
       if (x_recd [0] == '#')           continue;

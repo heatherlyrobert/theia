@@ -462,7 +462,7 @@ PROG_dawn               (void)
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(configure)----------------------*/
-   rc = CONF_read ();
+   rc = CONF_read (FILE_SCHEMES);
    DEBUG_PROG   yLOG_value    ("conf"      , rc);
    if (rc < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);

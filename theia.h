@@ -78,8 +78,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1b"
-#define     P_VERTXT    "updated theia_back.c code, created CONFIG for mass-data, unit-tested all basics"
+#define     P_VERNUM    "1.1c"
+#define     P_VERTXT    "theia_back.c, added better search (abbr, cursor) and unit-tested on large data set"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -317,7 +317,7 @@ char        PROG_shutdown           (void);
 /*---(done)-----------------*/
 
 
-char        CONF_read               (void);
+char        CONF_read               (char a_file [LEN_PATH]);
 
 
 
@@ -328,7 +328,11 @@ char        BACK_init               (void);
 char        BACK_wrap               (void);
 /*········´ ´··············search·´ ´·········································*/
 short       BACK_count              (void);
+char        BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
 char        BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+char*       BACK_by_abbr_direct     (char a_abbr [LEN_SHORT]);
+char        BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+char*       BACK_by_cursor_direct   (char a_dir);
 /*········´ ´··············create·´ ´·········································*/
 char        BACK_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/

@@ -101,35 +101,123 @@ static void      o___SEARCH__________________o (void) {;}
 short BACK_count  (void)  { return G_nback; }
 
 char
-BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
+BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    int         i           =    0;
+   char        c           =   -1;
    /*---(default)------------------------*/
+   if (r_abbr  != NULL)  strcpy (r_abbr, "");
    if (r_terse != NULL)  strcpy (r_terse, "");
    if (r_name  != NULL)  strcpy (r_name , "");
    if (r_hex   != NULL)  strcpy (r_hex  , "");
    if (r_value != NULL)  *r_value = 0;
    if (d_entry != NULL)  strcpy (d_entry, "");
-   /*---(find fore)----------------------*/
-   --rce;  if (a_abbr  == NULL)  return rce;
-   G_cback   = 0;
-   for (i = 0; i < G_nback; ++i) {
-      if (strcmp (G_backs  [i].b_abbr, a_abbr) != 0)  continue;
-      G_cback  = i;
-      /*---(save-back)-------------------*/
-      if (r_terse != NULL)  ystrlcpy (r_terse, G_backs [i].b_terse, LEN_TERSE);
-      if (r_name  != NULL)  ystrlcpy (r_name , G_backs [i].b_name , LEN_LABEL);
-      if (r_hex   != NULL)  ystrlcpy (r_hex  , G_backs [i].b_hex  , LEN_TERSE);
-      if (r_value != NULL)  *r_value = G_backs [i].b_value;
-      if (d_entry != NULL)  ystrlcpy (d_entry, BACK__entry (i)    , LEN_HUND);
-      /*---(complete)--------------------*/
-      return i;
+   /*---(header)-------------------------*/
+   DEBUG_CONF   yLOG_enter   (__FUNCTION__);
+   /*---(set target)---------------------*/
+   DEBUG_CONF    yLOG_value   ("G_nback"   , G_nback);
+   /*---(by cursor)----------------------*/
+   DEBUG_CONF    yLOG_char    ("a_dir"     , a_dir);
+   DEBUG_CONF    yLOG_point   ("a_abbr"    , a_abbr);
+   --rce;  if (a_dir >= 0) {
+      c = G_cback;
+      DEBUG_CONF    yLOG_value   ("c"         , c);
+      --rce;  switch (a_dir) {
+      case YDLST_HEAD  : case YDLST_DHEAD :
+         DEBUG_CONF    yLOG_note    ("go to head");
+         c = 0;            break;
+      case YDLST_PREV  : case YDLST_DPREV :
+         DEBUG_CONF    yLOG_note    ("go to next");
+         --c;              break;
+      case YDLST_CURR  : case YDLST_DCURR :
+         DEBUG_CONF    yLOG_note    ("stay at current");
+         break;
+      case YDLST_NEXT  : case YDLST_DNEXT :
+         DEBUG_CONF    yLOG_note    ("go to prev");
+         ++c;              break;
+      case YDLST_TAIL  : case YDLST_DTAIL :
+         DEBUG_CONF    yLOG_note    ("go to tail");
+         c = G_nback - 1;  break;
+      }
+      DEBUG_CONF    yLOG_value   ("c"         , c);
+      /*---(check limits)----------------*/
+      if (c < 0) {
+         DEBUG_CONF    yLOG_note    ("attempted to go before head");
+         DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      if (c >= MAX_BACK) {
+         DEBUG_CONF    yLOG_note    ("attempted to go after max");
+         DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      if (c >= G_nback) {
+         DEBUG_CONF    yLOG_note    ("attempted to go after tail");
+         if (d_entry != NULL) strcpy (d_entry, "(n/a)");
+         DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
       /*---(done)------------------------*/
    }
+   /*---(by abbreviation)----------------*/
+   else if (a_abbr != NULL) {
+      DEBUG_CONF    yLOG_info    ("a_abbr"    , a_abbr);
+      for (i = 0; i < G_nback; ++i) {
+         if (strcmp (G_backs  [i].b_abbr, a_abbr) != 0)  continue;
+         c  = i;
+      }
+      DEBUG_CONF    yLOG_value   ("c"         , c);
+      --rce;  if (c == -1) {
+         DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(trouble)------------------------*/
+   else {
+      DEBUG_CONF    yLOG_note    ("neither a_dir or a_abbr provided");
+      DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save position)------------------*/
+   G_cback = c;
+   /*---(save-back)-------------------*/
+   if (r_abbr  != NULL)  ystrlcpy (r_abbr , G_backs [c].b_abbr , LEN_SHORT);
+   if (r_terse != NULL)  ystrlcpy (r_terse, G_backs [c].b_terse, LEN_TERSE);
+   if (r_name  != NULL)  ystrlcpy (r_name , G_backs [c].b_name , LEN_LABEL);
+   if (r_hex   != NULL)  ystrlcpy (r_hex  , G_backs [c].b_hex  , LEN_TERSE);
+   if (r_value != NULL)  *r_value = G_backs [c].b_value;
+   if (d_entry != NULL)  ystrlcpy (d_entry, BACK__entry (c)    , LEN_HUND);
    /*---(complete)-----------------------*/
-   return --rce;
+   DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+   return c;
+}
+
+char
+BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
+{
+   return BACK__search (a_abbr, -1, NULL, r_terse, r_name, r_hex, r_value, d_entry);
+}
+
+char*
+BACK_by_abbr_direct     (char a_abbr [LEN_SHORT])
+{
+   BACK__search (a_abbr, -1, NULL, NULL, NULL, NULL, NULL, G_print);
+   return G_print;
+}
+
+char
+BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
+{
+   return BACK__search (NULL, a_dir, r_abbr, r_terse, r_name, r_hex, r_value, d_entry);
+}
+
+char*
+BACK_by_cursor_direct   (char a_dir)
+{
+   BACK__search (NULL, a_dir, NULL, NULL, NULL, NULL, NULL, G_print);
+   return G_print;
 }
 
 
@@ -146,7 +234,7 @@ BACK_handler            (char a_recd [LEN_RECD])
    char        rce         =  -10;
    char        rc          =    0;
    char        x_recd      [LEN_RECD]  = "";
-   char        t           [LEN_LABEL] = "";
+   char        t           [LEN_HUND]  = "";
    char       *p           = NULL;
    char       *q           = "§";
    int         l           =    0;
@@ -172,8 +260,8 @@ BACK_handler            (char a_recd [LEN_RECD])
    DEBUG_CONF   yLOG_point   ("p"         , p);
    /*---(parse record)----------------*/
    --rce;  while (p != NULL) {
-      ystrlcpy  (t, p, LEN_LABEL);
-      ystrltrim (t, ySTR_BOTH, LEN_LABEL);
+      ystrlcpy  (t, p, LEN_HUND);
+      ystrltrim (t, ySTR_BOTH, LEN_HUND);
       l = strlen (t);
       DEBUG_CONF   yLOG_complex ("parse"     , "%d, %2då%sæ", c, l, t);
       switch (c) {
