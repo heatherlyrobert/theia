@@ -531,7 +531,7 @@ PROG_dusk               (void)
             ystrlcpy (g_runs [n].r_back, G_backs [m].b_terse, LEN_TERSE);
          }
          if (strcmp (my.fore_req, "·") != NULL) {
-            m = FORE_by_abbr (my.fore_req, NULL, NULL, NULL);
+            m = FORE_by_abbr (my.fore_req, 0, NULL, NULL, NULL, NULL, NULL);
             ystrlcpy (g_runs [n].r_fore, G_fores [m].f_abbr, LEN_TERSE);
          }
          RUN_write (FILE_RUNTIME);

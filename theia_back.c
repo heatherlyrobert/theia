@@ -116,8 +116,13 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
    if (d_entry != NULL)  strcpy (d_entry, "");
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
-   /*---(set target)---------------------*/
+   /*---(quick-out)----------------------*/
    DEBUG_CONF    yLOG_value   ("G_nback"   , G_nback);
+   --rce;  if (G_nback == 0) {
+      if (d_entry != NULL) strcpy (d_entry, "(empty)");
+      DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(by cursor)----------------------*/
    DEBUG_CONF    yLOG_char    ("a_dir"     , a_dir);
    DEBUG_CONF    yLOG_point   ("a_abbr"    , a_abbr);
@@ -145,11 +150,13 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
       /*---(check limits)----------------*/
       if (c < 0) {
          DEBUG_CONF    yLOG_note    ("attempted to go before head");
+         if (d_entry != NULL) strcpy (d_entry, "(underrun)");
          DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
       if (c >= MAX_BACK) {
          DEBUG_CONF    yLOG_note    ("attempted to go after max");
+         if (d_entry != NULL) strcpy (d_entry, "(overrun)");
          DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }

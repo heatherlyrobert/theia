@@ -228,7 +228,7 @@ REPORT_quarter     (char *a_refno)
    char        x_fg        =    0;
    DEBUG_PROG  yLOG_enter   (__FUNCTION__);
    DEBUG_PROG  yLOG_info    ("a_refno"   , a_refno);
-   n = FORE_by_abbr (a_refno, NULL, NULL, NULL);
+   n = FORE_by_abbr (a_refno, 0, NULL, NULL, NULL, NULL, NULL);
    DEBUG_PROG  yLOG_value   ("n"         , n);
    if (n < 0)  n = 0;
    --rce;  if (n < 0) {

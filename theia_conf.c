@@ -77,7 +77,7 @@ CONF_read               (char a_file [LEN_PATH])
       if (x_recd [0] == '\0')          continue;
       /*---(address themes)--------------*/
       if (strncmp (x_recd, "foreground ", 11) == 0) {
-         rc = FORE_create (x_recd);
+         rc = FORE_handler (x_recd);
       }
       /*---(address backgrounds)---------*/
       else if (strncmp (x_recd, "background ", 11) == 0) {

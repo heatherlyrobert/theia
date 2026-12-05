@@ -78,8 +78,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1c"
-#define     P_VERTXT    "theia_back.c, added better search (abbr, cursor) and unit-tested on large data set"
+#define     P_VERNUM    "1.1d"
+#define     P_VERTXT    "back and fore both passed full config-level stress-tests"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -352,7 +352,11 @@ char        FORE_init               (void);
 char        FORE_wrap               (void);
 /*········´ ´··············search·´ ´·········································*/
 short       FORE_count              (void);
-char        FORE_by_abbr            (char a_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_range, char d_entry [LEN_HUND]);
+char        FORE__search            (char a_abbr [LEN_SHORT], char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+char        FORE_by_abbr            (char a_abbr [LEN_SHORT], char a_code, char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
+char*       FORE_by_abbr_direct     (char a_abbr [LEN_SHORT]);
+char        FORE_by_cursor          (char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
+char*       FORE_by_cursor_direct   (char a_dir);
 /*········´ ´··············create·´ ´·········································*/
 char        FORE_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/
@@ -370,7 +374,6 @@ char*       FORE__entry             (int n);
 char*       BACK__unit              (char *a_question, int n);
 
 
-char        FORE_create             (cchar a_recd [LEN_RECD]);
 char*       FORE__unit              (char *a_question, int n);
 
 
