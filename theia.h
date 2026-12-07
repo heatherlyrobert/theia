@@ -56,8 +56,10 @@
 #define     P_REASON    "the goddess of light and sky makes my environment beautiful"
 /*········· ··········· ´·····························´········································*/
 #define     P_ONELINE   P_NAMESAKE " " P_SUBJECT
+#define     P_FORMAL    P_NAMESAKE " " P_BRIEFLY
 /*········· ··········· ´·····························´········································*/
 #define     P_BASENAME  "theia"
+#define     P_HOMEDIR   "/home/system/theia.xwin_terminal_configurator"
 #define     P_FULLPATH  "/usr/local/bin/theia"
 #define     P_SUFFIX    "···"
 #define     P_CONTENT   "···"
@@ -68,18 +70,23 @@
 #define     P_CODESIZE  "large       (appoximately 10,000 slocl)"
 /*········· ··········· ´·····························´········································*/
 #define     P_DEPSTDC   "stdio,stdlib,string,math,fnctl"
-#define     P_DEPGRAPH  "ncurses"
+#define     P_DEPPOSIX  ""
+#define     P_DEPSECURE ""
+#define     P_DEPEXTEND ""
 #define     P_DEPCORE   "yLOG,yURG,ySTR"
-#define     P_DEPVIKEYS "···"
+#define     P_DEPVIKEY  ""
+#define     P_DEPGRAPH  "ncurses"
 #define     P_DEPOTHER  "yEXEC,yX11"
+#define     P_DEPSOLO   "yDLST_solo"
+#define     P_DEPALIEN  ""
 /*········· ··········· ´·····························´········································*/
 #define     P_AUTHOR    "heatherlyrobert"
 #define     P_CREATED   "2014-01"
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1d"
-#define     P_VERTXT    "back and fore both passed full config-level stress-tests"
+#define     P_VERNUM    "1.1e"
+#define     P_VERTXT    "run is tightened, entry working, all searches unit-tested"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -192,11 +199,11 @@
 
 typedef     struct cFORE    tFORE;
 struct cFORE {
-   char        f_abbr      [LEN_SHORT];
-   char        f_name      [LEN_LABEL];
-   char        f_style;
-   int         f_hex       [MAX_ENTRIES][LEN_TERSE];
-   int         f_value     [MAX_ENTRIES];
+   char        fg_abbr     [LEN_SHORT];
+   char        fg_name     [LEN_LABEL];
+   char        fg_style;
+   int         fg_hex      [MAX_ENTRIES][LEN_TERSE];
+   int         fg_value    [MAX_ENTRIES];
 };
 extern tFORE  G_fores     [MAX_FORE];
 extern int    G_nfore;
@@ -207,11 +214,11 @@ extern int    G_cfore;
 #define     MAX_BACK         200
 typedef     struct cBACK     tBACK;
 struct cBACK {
-   char        b_abbr      [LEN_SHORT];    /* 1-2 char, e.g., "p" for purple or "p-" for darker purple */
-   char        b_terse     [LEN_TERSE];    /* 5-6 char, e.g., "p_pur" or "p_pur-"                      */
-   char        b_name      [LEN_LABEL];    /* <20 char, e.g., "purple" or "purple (darker)"            */
-   char        b_hex       [LEN_TERSE];    /*   7 char, e.g., "õ490099" or "õ3f0066"                   */
-   int         b_value;                    /* b_hex converted into an integer                          */
+   char        bg_abbr     [LEN_SHORT];    /* 1-2 char, e.g., "p" for purple or "p-" for darker purple */
+   char        bg_terse    [LEN_TERSE];    /* 5-6 char, e.g., "p_pur" or "p_pur-"                      */
+   char        bg_name     [LEN_LABEL];    /* <20 char, e.g., "purple" or "purple (darker)"            */
+   char        bg_hex      [LEN_TERSE];    /*   7 char, e.g., "õ490099" or "õ3f0066"                   */
+   int         bg_value;                   /* bg_hex converted into an integer                          */
 };
 extern tBACK  G_backs     [MAX_BACK];
 extern int    G_nback;
@@ -223,69 +230,72 @@ typedef     struct cRUN  tRUN;
 #define     MAX_RUN     400
 #define     FILE_RUNTIME   "/var/run/theia.ttys"
 
+   /*> "end-of-data.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando.   <*/
+
 struct cRUN {
-   /*---(eterm specific)----*/
-   short       r_eterm;                     /* owning eterm                   */
-   char        r_back      [LEN_TERSE];     /* background terse name          */
-   char        r_fore      [LEN_TERSE];     /* foreground refno               */
-   /*---(window)------------*/
-   char        r_hex       [LEN_LABEL];
-   long        r_winid;                     /* window reference number        */
-   char        r_stack;                     /* window stacking order          */
-   char        r_desk;                      /* which desktop                  */
-   char        r_title     [LEN_HUND];      /* current window title           */
-   char        r_type;                      /* window use based on title      */
-   char        r_terse     [LEN_LABEL];
-   char        r_hint      [LEN_SHORT];     /* two-letter hint code           */
-   /*---(position)----------*/
-   short       r_left;
-   short       r_topp;
-   short       r_wide;
-   short       r_tall;
-   char        r_size;
-   char        r_scrn;
-   char        r_locn;
-   /*---(running)-----------*/
-   short       r_use;
-   char        r_pubname   [LEN_LABEL];
-   char        r_cmdline   [LEN_RECD];
-   char        r_order;
+   /*---(theia master)------*/
+   char        ru_hint     [LEN_SHORT];     /* two-letter hint code           */
+   long        ru_winid;                    /* window reference number        */
+   char        ru_hex      [LEN_LABEL];     /* winid as hex                   */
+   char        ru_back     [LEN_TERSE];     /* background terse name          */
+   char        ru_fore     [LEN_TERSE];     /* foreground refno               */
+   /*---(yEXEC)-------------*/
+   short       ru_eterm;                    /* owning eterm pid               */
+   short       ru_use;                      /* current using pid              */
+   char        ru_pubname  [LEN_LABEL];     /* current pid executable name    */
+   char        ru_cmdline  [LEN_RECD];      /* current pid cmdline            */
+   /*---(yX11 position)-----*/
+   char        ru_desk;                     /* which desktop                  */
+   short       ru_left;                     /* upper left                     */
+   short       ru_topp;                     /* upper top                      */
+   char        ru_scrn;                     /* which display (top/bottom)     */
+   char        ru_locn;                     /* standard screen location       */
+   short       ru_wide;                     /* full width                     */
+   short       ru_tall;                     /* full height                    */
+   char        ru_size;                     /* standard sizing                */
+   /*---(yX11 context)------*/
+   char        ru_title    [LEN_HUND];      /* current window title           */
+   char        ru_type;                     /* window use based on title      */
+   char        ru_purpose  [LEN_LABEL];     /* classified by theia            */
+   /*---(other)-------------*/
+   char        ru_stack;                    /* window stacking order          */
+   char        ru_order;
    /*---(done)--------------*/
 };
-extern tRUN   g_runs    [MAX_RUN];
-extern int    g_nrun;
-extern int    g_crun;
+extern tRUN   G_runs    [MAX_RUN];
+extern int    G_nrun;
+extern int    G_crun;
 
 #define     FILE_FIFO      "/dev/theia.fifo"
 
 typedef    struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(overall)--------------*/
-   char        term        [LEN_LABEL];     /* type of terminal               */
+   char        my_term        [LEN_LABEL];     /* type of terminal               */
    /*---(arguments)------------*/
-   char        identify;
-   char        back_act    [LEN_TERSE];
-   char        back_req    [LEN_TERSE];
-   char        fore_act    [LEN_TERSE];
-   char        fore_req    [LEN_TERSE];
-   char        report;
-   char        here;
-   char        shortcut    [LEN_LABEL];
-   float       scale;
-   char        ygrid;
-   char        xgrid;
-   char        range;
-   char        list;
-   char        extra;
+   char        my_identify;
+   char        my_back_act    [LEN_TERSE];
+   char        my_back_req    [LEN_TERSE];
+   char        my_fore_act    [LEN_TERSE];
+   char        my_fore_req    [LEN_TERSE];
+   char        my_report;
+   char        my_here;
+   char        my_shortcut    [LEN_LABEL];
+   float       my_scale;
+   char        my_ygrid;
+   char        my_xgrid;
+   char        my_range;
+   char        my_list;
+   char        my_extra;
    /*---(files)----------------*/
-   int         custom;
-   int         theme;
-   int         eterm;
-   char        desk;
-   long        win;
+   int         my_custom;
+   int         my_theme;
+   int         my_eterm;
+   char        my_desk;
+   long        my_winid;
    /*---(files)----------------*/
 };
-extern tACCESSOR my;
+extern tACCESSOR MY;
 
 extern char  unit_answer     [LEN_RECD];
 extern char  G_print         [LEN_RECD];
@@ -302,7 +312,7 @@ char       *ySTR_trim          (char *a_source, char a_mode);
 char*       PROG_version            (void);
 /*---(preinit)--------------*/
 char        PROG__header            (void);
-char        PROG_urgents            (int a_argc, char *a_argv []);
+char        PROG_debugging          (int a_argc, char *a_argv []);
 /*---(startup)--------------*/
 char        PROG__init              (int a_argc, char *a_argv []);
 char        PROG__args              (int a_argc, char *a_argv []);
@@ -310,6 +320,7 @@ char        PROG__begin             (void);
 char        PROG_startup            (int a_argc, char *a_argv []);
 /*---(execution)------------*/
 char        PROG_dawn               (void);
+char        PROG_pseudo             (int a_argc, char *a_argv []);
 char        PROG_dusk               (void);
 /*---(shutdown)-------------*/
 char        PROG__end               (void);
@@ -321,17 +332,17 @@ char        CONF_read               (char a_file [LEN_PATH]);
 
 
 
-/*===[[ theia_back.c ]]=============(10)======================================*/
+/*===[[ theia_back.c ]]=============(14)======================================*/
 /*········´ ´·············program·´ ´·········································*/
 char        BACK__purge             (void);
 char        BACK_init               (void);
 char        BACK_wrap               (void);
 /*········´ ´··············search·´ ´·········································*/
 short       BACK_count              (void);
-char        BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
-char        BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+short       BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+short       BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
 char*       BACK_by_abbr_direct     (char a_abbr [LEN_SHORT]);
-char        BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+short       BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
 char*       BACK_by_cursor_direct   (char a_dir);
 /*········´ ´··············create·´ ´·········································*/
 char        BACK_handler            (char a_recd [LEN_RECD]);
@@ -340,22 +351,22 @@ char        BACK_set                (char a_abbr [LEN_SHORT]);
 char        BACK_check              (char r_abbr [LEN_SHORT]);
 /*········´ ´···········reporting·´ ´·········································*/
 char*       BACK__entry             (int n);
-char        BACK_report             (FILE *f);
+char        BACK_report             (char a_file [LEN_PATH]);
 /*········´ ´················DONE·´ ´·········································*/
 
 
 
-/*===[[ theia_fore.c ]]=============(10)======================================*/
+/*===[[ theia_fore.c ]]=============(14)======================================*/
 /*········´ ´·············program·´ ´·········································*/
 char        FORE__purge             (void);
 char        FORE_init               (void);
 char        FORE_wrap               (void);
 /*········´ ´··············search·´ ´·········································*/
 short       FORE_count              (void);
-char        FORE__search            (char a_abbr [LEN_SHORT], char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
-char        FORE_by_abbr            (char a_abbr [LEN_SHORT], char a_code, char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
+short       FORE__search            (char a_abbr [LEN_SHORT], char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
+short       FORE_by_abbr            (char a_abbr [LEN_SHORT], char a_code, char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
 char*       FORE_by_abbr_direct     (char a_abbr [LEN_SHORT]);
-char        FORE_by_cursor          (char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
+short       FORE_by_cursor          (char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_RECD]);
 char*       FORE_by_cursor_direct   (char a_dir);
 /*········´ ´··············create·´ ´·········································*/
 char        FORE_handler            (char a_recd [LEN_RECD]);
@@ -364,6 +375,29 @@ char        FORE_set                (char a_abbr [LEN_SHORT]);
 char        FORE_check              (char r_abbr [LEN_SHORT]);
 /*········´ ´···········reporting·´ ´·········································*/
 char*       FORE__entry             (int n);
+char        FORE_report             (char a_file [LEN_PATH]);
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
+/*===[[ theia_run.c ]]==============(10)======================================*/
+/*········´ ´·············program·´ ´·········································*/
+char        RUN_clear               (int i);
+char        RUN__purge              (void);
+char        RUN_init                (void);
+char        RUN_reinit              (void);
+char        RUN_wrap                (void);
+/*········´ ´··············search·´ ´·········································*/
+short       RUN_count               (void);
+short       RUN__search             (char a_type, char a_dir, short a_eterm, long a_winid, char a_purpose [LEN_LABEL], char a_hint [LEN_TERSE], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_cursor           (char a_dir, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+char*       RUN_by_cursor_direct    (char a_dir);
+short       RUN_by_eterm            (short a_eterm, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], char d_entry [LEN_HALF]);
+short       RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+/*········´ ´···········reporting·´ ´·········································*/
+char*       RUN__entry              (int n);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -371,22 +405,17 @@ char*       FORE__entry             (int n);
 
 
 
+
+
+
 char*       BACK__unit              (char *a_question, int n);
-
-
 char*       FORE__unit              (char *a_question, int n);
 
 
 /*===[[ theia_run.c ]]========================================================*/
 /*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
 /*---(program)--------------*/
-char        RUN_clear               (char i);
-char        RUN_purge               (void);
 /*---(search)---------------*/
-char        RUN_by_eterm            (short a_eterm);
-char        RUN_by_winid            (long a_winid);
-char        RUN_by_terse            (cchar a_terse [LEN_LABEL]);
-char        RUN_by_hint             (cchar a_hint [LEN_TERSE]);
 char        RUN_by_sticky           (char a_ref [LEN_LABEL]);
 /*---(create)---------------*/
 char        RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD]);
@@ -407,25 +436,25 @@ char*       RUN__unit               (char *a_question, int n);
 /*===[[ theia_fifo.c ]]=======================================================*/
 /*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
 /*---(search)---------------*/
-char        FIFO_by_stack           (char a_stack);
+/*> char        FIFO_by_stack           (char a_stack);                               <*/
 /*---(reorder)--------------*/
-char        FIFO__current           (cchar a_hex [LEN_LABEL]);
+/*> char        FIFO__current           (cchar a_hex [LEN_LABEL]);                    <*/
 /*---(listen)---------------*/
-char        FIFO__listener          (cchar a_recd [LEN_RECD]);
-char        FIFO_listen             (cchar a_name [LEN_PATH]);
-char        FIFO_eater              (cchar a_name [LEN_PATH]);
+/*> char        FIFO__listener          (cchar a_recd [LEN_RECD]);                    <*/
+/*> char        FIFO_listen             (cchar a_name [LEN_PATH]);                    <*/
+/*> char        FIFO_eater              (cchar a_name [LEN_PATH]);                    <*/
 /*---(done)-----------------*/
 
 
 
-char        PAGE__init              (void);
-char        PAGE__scaler            (float a_scale);
-char        PAGE__single            (char a_type, short a_wide, char a_prefix [LEN_TERSE], char a_single [LEN_FULL], char a_break [LEN_TERSE]);
-char        PAGE__line              (char x_grid, cchar a_prefix [LEN_TERSE], cchar a_single [LEN_FULL], cchar a_break [LEN_TERSE], char r_desk [LEN_FULL]);
-char        PAGE__block             (short x_offset, char x_grid, short a_wide, short a_tall);
-char        PAGE_single             (void);
-char        PAGE_multi              (void);
-char*       PAGE__unit              (char *a_question, int n);
+/*> char        PAGE__init              (void);                                                                                                                    <* 
+ *> char        PAGE__scaler            (float a_scale);                                                                                                           <* 
+ *> char        PAGE__single            (char a_type, short a_wide, char a_prefix [LEN_TERSE], char a_single [LEN_FULL], char a_break [LEN_TERSE]);                <* 
+ *> char        PAGE__line              (char x_grid, cchar a_prefix [LEN_TERSE], cchar a_single [LEN_FULL], cchar a_break [LEN_TERSE], char r_desk [LEN_FULL]);   <* 
+ *> char        PAGE__block             (short x_offset, char x_grid, short a_wide, short a_tall);                                                                 <* 
+ *> char        PAGE_single             (void);                                                                                                                    <* 
+ *> char        PAGE_multi              (void);                                                                                                                    <* 
+ *> char*       PAGE__unit              (char *a_question, int n);                                                                                                 <*/
 
 #endif
 /*===============================[[ end code ]]===============================*/

@@ -1,12 +1,130 @@
 /*============================[[    beg-code    ]]============================*/
 /*········´ ´·············headers·´ ´·········································*/
 #include    "theia.h"
+#include    <yEXEC_solo.h>
+#include    <yEXEC_uver.h>
 /*········´ ´·····················´ ´·········································*/
 
 
 
+/*====================------------------------------------====================*/
+/*===----                  unit-test end-points                        ----===*/
+/*====================------------------------------------====================*/
+static void  o___ENDPOINTS_______o () { return; }
 
-static char  s_print  [LEN_HUND] = "";
+char
+PROG__unit_quiet   (void)
+{
+   char        rc          =    0;
+   int         x_argc      =    1;
+   char       *x_argv [1]  = { "theia" };
+   rc = PROG_debugging (x_argc, x_argv);
+   rc = PROG_startup   (x_argc, x_argv);
+   return rc;
+}
+
+char
+PROG__unit_loud    (void)
+{
+   char        rc          =    0;
+   int         x_argc      =    5;
+   char       *x_argv [5]  = { "theia_debug", "@@kitchen" , "@@ydesk"  , "@@yexec", "@@yx11"  };
+   rc = PROG_debugging (x_argc, x_argv);
+   rc = PROG_startup   (x_argc, x_argv);
+   return rc;
+}
+
+char       /*----: set up program urgents/debugging --------------------------*/
+PROG__unit_end     (void)
+{
+   /*> PROG_shutdown  ();                                                             <+/   <*/
+   return 0;
+}
+
+
+
+/*====================------------------------------------====================*/
+/*===----                      unit-testing                            ----===*/
+/*====================------------------------------------====================*/
+static void  o___STRING__________o () { return; }
+
+char
+PROG_pseudo_string      (char a_type, char a_string [LEN_FULL])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =   -5;
+   char        rc          =    0;
+   char        x_argc      =    0;
+   char       *x_argv      [LEN_TERSE];
+   char        x_disp      [LEN_FULL]  = "";
+   /*---(header)-------------------------*/
+   DEBUG_PROG  yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_PROG    yLOG_point   ("a_string"     , a_string);
+   --rce;  if (a_string == NULL) {
+      DEBUG_PROG  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG    yLOG_info    ("a_string"     , a_string);
+   /*---(parse)--------------------------*/
+   rc = yexec_uparse (a_string, &x_argc, x_argv, x_disp);
+   DEBUG_PROG  yLOG_value   ("config"    , rc);
+   --rce;  if (rc <  0) {
+      DEBUG_PROG  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG    yLOG_info    ("x_disp"       , x_disp);
+   /*---(execute)------------------------*/
+   DEBUG_PROG  yLOG_char    ("a_type"    , a_type);
+   --rce;  switch (a_type) {
+   case 'd' :
+      /*---(args-only)-------------------*/
+      rc = PROG_debugging  (x_argc, x_argv);
+      DEBUG_PROG  yLOG_value     ("debugging" , rc);
+      break;
+   case 'i' :
+      /*---(args-only)-------------------*/
+      rc = PROG__init      (x_argc, x_argv);
+      DEBUG_PROG  yLOG_value     ("init"      , rc);
+      break;
+   case 'a' :
+      /*---(args-only)-------------------*/
+      rc = PROG__args      (x_argc, x_argv);
+      DEBUG_PROG  yLOG_value     ("args"      , rc);
+      break;
+   case 's' :
+      /*---(startup-only)----------------*/
+      rc = PROG_startup    (x_argc, x_argv);
+      DEBUG_ARGS  yLOG_value     ("startup"   , rc);
+      break;
+   case 'm' :
+      /*---(main/pseudo)-----------------*/
+      rc = PROG_pseudo     (x_argc, x_argv);
+      DEBUG_PROG  yLOG_value     ("main"      , rc);
+      break;
+   default  :
+      /*---(unknown)---------------------*/
+      DEBUG_PROG  yLOG_note    ("a_type is unknown/illegal");
+      DEBUG_PROG  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check trouble)------------------*/
+   if (rc <  0) {
+      DEBUG_PROG  yLOG_exitr   (__FUNCTION__, rc);
+      return rc;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_PROG  yLOG_exit  (__FUNCTION__);
+   return 1;
+}
+
+
+
+
+/*====================------------------------------------====================*/
+/*===----                  unit-test helpers                           ----===*/
+/*====================------------------------------------====================*/
+static void  o___HELPER__________o () { return; }
 
 char*
 PROG__unit_title        (void)
@@ -36,7 +154,7 @@ PROG__unit_title        (void)
       return "can't find eterm";
    }
    DEBUG_PROG   yLOG_value    ("eterm"     , x_eterm);
-   rc = RUN_by_eterm (x_eterm);
+   rc = RUN_by_eterm (x_eterm, NULL, NULL, NULL, NULL);
    DEBUG_PROG   yLOG_value    ("by_eterm"  , rc);
    --rce;  if (rc < 0) {
       DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
@@ -44,55 +162,25 @@ PROG__unit_title        (void)
    }
    n = rc;
    /*> if (r_eterm != NULL)  *r_eterm = x_eterm;                                      <*/
-   /*> if (r_title != NULL)  ystrlcpy (r_title, g_runs [n].r_title, LEN_HUND);        <*/
-   ystrlcpy (s_print, g_runs [n].r_title, LEN_HUND);
+   /*> if (r_title != NULL)  ystrlcpy (r_title, G_runs [n].ru_title, LEN_HUND);        <*/
+   ystrlcpy (G_print, G_runs [n].ru_title, LEN_HUND);
    rc = RUN_write  (FILE_RUNTIME);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return s_print;
-}
-
-char
-PROG__unit_quiet   (void)
-{
-   char        rc          =    0;
-   int         x_argc      =    1;
-   char       *x_argv [1]  = { "theia" };
-   rc = PROG_urgents   (x_argc, x_argv);
-   rc = PROG_startup   (x_argc, x_argv);
-   return rc;
-}
-
-char
-PROG__unit_loud    (void)
-{
-   char        rc          =    0;
-   int         x_argc      =    5;
-   char       *x_argv [5]  = { "theia_debug", "@@kitchen" , "@@ydesk"  , "@@yexec", "@@yx11"  };
-   rc = PROG_urgents   (x_argc, x_argv);
-   rc = PROG_startup   (x_argc, x_argv);
-   return rc;
-}
-
-char       /*----: set up program urgents/debugging --------------------------*/
-PROG__unit_end     (void)
-{
-   /*> PROG_shutdown  ();                                                             <+/   <*/
-   return 0;
+   return G_print;
 }
 
 char
 BACK__unit_force        (char a_abbr [LEN_TERSE], char a_terse [LEN_TERSE], char a_name [LEN_LABEL], char a_hex [LEN_TERSE])
 {
    double      v           =  0.0;
-   ystrlcpy  (G_backs [G_nback].b_abbr , a_abbr , LEN_TERSE);
-   ystrlcpy  (G_backs [G_nback].b_terse, a_terse, LEN_TERSE);
-   ystrlcpy  (G_backs [G_nback].b_name , a_name , LEN_LABEL);
-   ystrlcpy  (G_backs [G_nback].b_hex  , a_hex  , LEN_TERSE);
+   ystrlcpy  (G_backs [G_nback].bg_abbr , a_abbr , LEN_TERSE);
+   ystrlcpy  (G_backs [G_nback].bg_terse, a_terse, LEN_TERSE);
+   ystrlcpy  (G_backs [G_nback].bg_name , a_name , LEN_LABEL);
+   ystrlcpy  (G_backs [G_nback].bg_hex  , a_hex  , LEN_TERSE);
    yconv_2hex  (a_hex, NULL, &v);
-   G_backs [G_nback].b_value = v;
+   G_backs [G_nback].bg_value = v;
    ++G_nback;
    return 0;
 }
-
 

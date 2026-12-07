@@ -74,11 +74,11 @@ BACK__purge             (void)
    DEBUG_CONF   yLOG_senter  (__FUNCTION__);
    /*---(clear table)--------------------*/
    for (i = 0; i < MAX_BACK; ++i)  {
-      ystrlcpy (G_backs [i].b_abbr , "·", LEN_TERSE);
-      ystrlcpy (G_backs [i].b_terse, "·", LEN_TERSE);
-      ystrlcpy (G_backs [i].b_name , "·", LEN_LABEL);
-      ystrlcpy (G_backs [i].b_hex  , "·", LEN_TERSE);
-      G_backs [i].b_value     =   0;
+      ystrlcpy (G_backs [i].bg_abbr , "·", LEN_TERSE);
+      ystrlcpy (G_backs [i].bg_terse, "·", LEN_TERSE);
+      ystrlcpy (G_backs [i].bg_name , "·", LEN_LABEL);
+      ystrlcpy (G_backs [i].bg_hex  , "·", LEN_TERSE);
+      G_backs [i].bg_value     =   0;
    }
    /*---(clear globals)------------------*/
    G_nback = 0;
@@ -100,13 +100,13 @@ static void      o___SEARCH__________________o (void) {;}
 
 short BACK_count  (void)  { return G_nback; }
 
-char
+short
 BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    int         i           =    0;
-   char        c           =   -1;
+   short       c           =   -1;
    /*---(default)------------------------*/
    if (r_abbr  != NULL)  strcpy (r_abbr, "");
    if (r_terse != NULL)  strcpy (r_terse, "");
@@ -172,7 +172,7 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
    else if (a_abbr != NULL) {
       DEBUG_CONF    yLOG_info    ("a_abbr"    , a_abbr);
       for (i = 0; i < G_nback; ++i) {
-         if (strcmp (G_backs  [i].b_abbr, a_abbr) != 0)  continue;
+         if (strcmp (G_backs  [i].bg_abbr, a_abbr) != 0)  continue;
          c  = i;
       }
       DEBUG_CONF    yLOG_value   ("c"         , c);
@@ -190,18 +190,18 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
    /*---(save position)------------------*/
    G_cback = c;
    /*---(save-back)-------------------*/
-   if (r_abbr  != NULL)  ystrlcpy (r_abbr , G_backs [c].b_abbr , LEN_SHORT);
-   if (r_terse != NULL)  ystrlcpy (r_terse, G_backs [c].b_terse, LEN_TERSE);
-   if (r_name  != NULL)  ystrlcpy (r_name , G_backs [c].b_name , LEN_LABEL);
-   if (r_hex   != NULL)  ystrlcpy (r_hex  , G_backs [c].b_hex  , LEN_TERSE);
-   if (r_value != NULL)  *r_value = G_backs [c].b_value;
+   if (r_abbr  != NULL)  ystrlcpy (r_abbr , G_backs [c].bg_abbr , LEN_SHORT);
+   if (r_terse != NULL)  ystrlcpy (r_terse, G_backs [c].bg_terse, LEN_TERSE);
+   if (r_name  != NULL)  ystrlcpy (r_name , G_backs [c].bg_name , LEN_LABEL);
+   if (r_hex   != NULL)  ystrlcpy (r_hex  , G_backs [c].bg_hex  , LEN_TERSE);
+   if (r_value != NULL)  *r_value = G_backs [c].bg_value;
    if (d_entry != NULL)  ystrlcpy (d_entry, BACK__entry (c)    , LEN_HUND);
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
    return c;
 }
 
-char
+short
 BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
    return BACK__search (a_abbr, -1, NULL, r_terse, r_name, r_hex, r_value, d_entry);
@@ -214,7 +214,7 @@ BACK_by_abbr_direct     (char a_abbr [LEN_SHORT])
    return G_print;
 }
 
-char
+short
 BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
    return BACK__search (NULL, a_dir, r_abbr, r_terse, r_name, r_hex, r_value, d_entry);
@@ -279,26 +279,26 @@ BACK_handler            (char a_recd [LEN_RECD])
             DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
             return rce;
          }
-         ystrlcpy  (G_backs [G_nback].b_abbr, t, LEN_TERSE);
-         DEBUG_CONF   yLOG_info    ("abbr"      , G_backs [G_nback].b_abbr);
+         ystrlcpy  (G_backs [G_nback].bg_abbr, t, LEN_TERSE);
+         DEBUG_CONF   yLOG_info    ("abbr"      , G_backs [G_nback].bg_abbr);
          break;
       case  2 :  /* color terse          */
          if (l < 5)  { rc = -c; break; }
-         ystrlcpy  (G_backs [G_nback].b_terse, t, LEN_TERSE);
-         DEBUG_CONF   yLOG_info    ("terse"     , G_backs [G_nback].b_terse);
+         ystrlcpy  (G_backs [G_nback].bg_terse, t, LEN_TERSE);
+         DEBUG_CONF   yLOG_info    ("terse"     , G_backs [G_nback].bg_terse);
          break;
       case  3 :  /* full description     */
          if (l < 3)  { rc = -c; break; }
-         ystrlcpy  (G_backs [G_nback].b_name , t, LEN_LABEL);
-         DEBUG_CONF   yLOG_info    ("name"      , G_backs [G_nback].b_name);
+         ystrlcpy  (G_backs [G_nback].bg_name , t, LEN_LABEL);
+         DEBUG_CONF   yLOG_info    ("name"      , G_backs [G_nback].bg_name);
          break;
       case  4 :  /* hex color value      */
          if (l != 7)  { rc = -c; break; }
-         ystrlcpy  (G_backs [G_nback].b_hex  , t, LEN_TERSE);
-         DEBUG_CONF   yLOG_info    ("hex"       , G_backs [G_nback].b_hex);
+         ystrlcpy  (G_backs [G_nback].bg_hex  , t, LEN_TERSE);
+         DEBUG_CONF   yLOG_info    ("hex"       , G_backs [G_nback].bg_hex);
          rc = yconv_2hex (t, NULL, &v);
-         G_backs [G_nback].b_value = v;
-         DEBUG_CONF   yLOG_value   ("value"     , G_backs [G_nback].b_value);
+         G_backs [G_nback].bg_value = v;
+         DEBUG_CONF   yLOG_value   ("value"     , G_backs [G_nback].bg_value);
          break;
       }
       if (rc < 0)  break;
@@ -346,7 +346,7 @@ BACK_set                (char a_abbr [LEN_SHORT])
       return rce;
    }
    /*---(set actual)---------------------*/
-   ystrlcpy (my.back_act, a_abbr, LEN_TERSE);
+   ystrlcpy (MY.my_back_act, a_abbr, LEN_TERSE);
    /*---(set background)-----------------*/
    DEBUG_GRAF  yLOG_info    ("x_hex"     , x_hex);
    DEBUG_GRAF  yLOG_value   ("x_value"   , x_value);
@@ -380,67 +380,68 @@ BACK__entry             (int n)
    if (n == -2)        return "ab  terse--  name----------------  hex----  -----value  Ï";
    if (n == -1)        return "´·  ´······  ´···················  ´······  ·········-  Ï";
    /*---(back line)----------------------*/
-   ystrlcpy (x_terse, yconv_pad_direct  (G_backs [n].b_terse,  8, '‡', '.'), LEN_TERSE);
-   ystrlcpy (x_name , yconv_pad_direct  (G_backs [n].b_name , 20, '‡', '.'), LEN_TITLE);
-   ystrlcpy (x_hex  , yconv_pad_direct  (G_backs [n].b_hex  ,  7, '‡', '.'), LEN_TERSE);
-   ystrlcpy (x_value, yconv_padn_direct (G_backs [n].b_value, 10, '†', '.'), LEN_LABEL);
+   ystrlcpy (x_terse, yconv_pad_direct  (G_backs [n].bg_terse,  8, '‡', '.', '*'), LEN_TERSE);
+   ystrlcpy (x_name , yconv_pad_direct  (G_backs [n].bg_name , 20, '‡', '.', '*'), LEN_TITLE);
+   ystrlcpy (x_hex  , yconv_pad_direct  (G_backs [n].bg_hex  ,  7, '‡', '.', '*'), LEN_TERSE);
+   ystrlcpy (x_value, yconv_padn_direct (G_backs [n].bg_value, 10, '†', '.', '*'), LEN_LABEL);
    sprintf (G_print, "%-2.2s  %-7.7s  %-20.20s  %-7.7s  %-10.10s  Ï",
-         G_backs [n].b_abbr , x_terse, x_name, x_hex, x_value);
+         G_backs [n].bg_abbr , x_terse, x_name, x_hex, x_value);
    /*---(complete)-----------------------*/
    return G_print;
 }
 
 char
-BACK_report        (FILE *f)
+BACK_report             (char a_file [LEN_PATH])
 {
    /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   FILE       *f           = NULL;
    int         i           =    0;
    int         c           =    0;
    char        x_curr      [LEN_TERSE] = "";
    char        x_save      [LEN_TERSE] = "";
    /*---(header)-------------------------*/
-   fprintf (f, "## %s\n", P_ONELINE);
+   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(find background)----------------*/
+   DEBUG_PROG   yLOG_point   ("a_file"    , a_file);
+   --rce;  if (a_file == NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_info    ("a_file"    , a_file);
+   /*---(open report)--------------------*/
+   rc = yENV_open (a_file, "", 'w', &f);
+   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   --rce;  if (rc < 0 || f == NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(header)-------------------------*/
+   fprintf (f, "#!%s\n", P_FULLPATH);
+   fprintf (f, "##   %s\n", P_ONELINE);
    fprintf (f, "##   inventory of possible eterm background shades\n");
-   fprintf (f, "##\n");
-   fprintf (f, "## usage : theia <b>\n");
-   fprintf (f, "##    where <b> is the single/double letter listed in the first column\n");
-   fprintf (f, "##\n");
-   fprintf (f, "##    $ theia f¦      ## sets background as f =forest green\n");
-   fprintf (f, "##    $ theia c-¦     ## sets background as f =darker crimson\n");
-   fprintf (f, "##\n");
-   fprintf (f, "## the normal base back colors are nearly always enough, but\n");
-   fprintf (f, "## having used this for many years, i created the variants\n");
-   fprintf (f, "## for contrast and to adjust for lighter and darker desktops\n");
    /*---(inventory)----------------------*/
-   fprintf (f, "\n##===[[ BASE BACK COLORS]]==========================#\n");
-   fprintf (f, "\n##  terse-   ---name-------------  --hex--  ---val---\n");
-   c = 0;
    for (i = 0; i < G_nback; ++i) {
-      if (G_backs [i].b_terse [5] != '·')   continue;
-      if (c %  5 == 0)                    fprintf (f, "\n");
-      fprintf (f, "%-2.2s  %-6.6s   %-20.20s  %-7.7s  %9d\n",
-            G_backs [i].b_abbr , G_backs [i].b_terse,
-            G_backs [i].b_name , G_backs [i].b_hex  , G_backs [i].b_value);
+      /*---(save current)----------------*/
+      sprintf (x_curr, "%5.5s", G_backs [i].bg_terse);
+      /*---(check for break)-------------*/
+      if (x_save [0] != x_curr [0]) fprintf (f, "\n%s\n", BACK__entry (-2));
+      fprintf (f, "%s\n", BACK__entry (i));
       ++c;
+      strcpy (x_save, x_curr);
    }
-   fprintf (f, "\n## %d bases\n\n", c);
-   /*---(inventory)----------------------*/
-   fprintf (f, "\n##===[[ BACK VARIATIONS ]]==========================#\n");
-   c = 0;
-   for (i = 0; i < G_nback; ++i) {
-      sprintf (x_curr, "%5.5s", G_backs [i].b_terse);
-      if (c % 25 == 0)                    fprintf (f, "\n##  terse-   ---name-------------  --hex--  ---val---\n");
-      if (strcmp (x_curr, x_save) != 0)   fprintf (f, "\n");
-      fprintf (f, "%-2.2s  %-6.6s   %-20.20s  %-7.7s  %9d\n",
-            G_backs [i].b_abbr , G_backs [i].b_terse,
-            G_backs [i].b_name , G_backs [i].b_hex  , G_backs [i].b_value);
-      ++c;
-      ystrlcpy (x_save, x_curr, LEN_TERSE);
-   }
-   fprintf (f, "\n## %d bases plus variants\n\n", c);
    /*---(footer)-------------------------*/
-   fprintf (f, "## end-of-data.  done, finito, completare, whimper [Ï´···\n");
+   fprintf (f, "\n## end-of-data.  done, finito, completare, whimper [Ï´···\n");
+   /*---(close)--------------------------*/
+   rc = yENV_close (&f);
+   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   --rce;  if (rc < 0 || f != NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(complete)-----------------------*/
+   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
@@ -464,7 +465,7 @@ BACK__unit              (char *a_question, int n)
       snprintf (unit_answer, LEN_HUND, "BACK count       : %d", G_nback);
    }
    else if (strcmp (a_question, "entry"   )        == 0) {
-      snprintf (unit_answer, LEN_HUND, "BACK entry  (%2d) : %-2.2s  %-6.6s  %-15.15s  %-7.7s  %d", n, G_backs [n].b_abbr, G_backs [n].b_terse, G_backs [n].b_name, G_backs [n].b_hex, G_backs [n].b_value);
+      snprintf (unit_answer, LEN_HUND, "BACK entry  (%2d) : %-2.2s  %-6.6s  %-15.15s  %-7.7s  %d", n, G_backs [n].bg_abbr, G_backs [n].bg_terse, G_backs [n].bg_name, G_backs [n].bg_hex, G_backs [n].bg_value);
    }
    /*---(complete)-----------------------*/
    return unit_answer;
