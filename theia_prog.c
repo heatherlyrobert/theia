@@ -133,6 +133,60 @@ PROG_debugging          (int a_argc, char *a_argv [])
 /*====================------------------------------------====================*/
 static void      o___STARTUP____________o (void) {;}
 
+/*> char                                                                              <* 
+ *> PROG__blocking          (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-------------------------+/                                       <* 
+ *>    char        rce         =    0;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    char        c           =    0;                                                <* 
+ *>    char        x_max       =   20;                                                <* 
+ *>    char        x_tries     =    0;                                                <* 
+ *>    tTSPEC      t;                                                                 <* 
+ *>    int         i           =    0;                                                <* 
+ *>    short       x_pid       =    0;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter    (__FUNCTION__);                                     <* 
+ *>    /+---(get pid)------------------------+/                                       <* 
+ *>    x_pid = getpid ();                                                             <* 
+ *>    DEBUG_PROG   yLOG_value    ("x_pid"     , x_pid);                              <* 
+ *>    --rce;  if (x_pid <= 0) {                                                      <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(set intervolt)------------------+/                                       <* 
+ *>    t.tv_sec  = 0;                                                                 <* 
+ *>    t.tv_nsec = 100000000;  /+ tenth of a second +/                                <* 
+ *>    /+---(check on duplicate)-------------+/                                       <* 
+ *>    --rce;  for (i == 0; i < x_max; ++i) {                                         <* 
+ *>       /+---(check)-----------------------+/                                       <* 
+ *>       ++x_tries;                                                                  <* 
+ *>       c = yEXEC_duplicate (P_BASENAME, x_pid, NULL);                              <* 
+ *>       DEBUG_PROG   yLOG_value    ("duplicate" , c);                               <* 
+ *>       if (c <= 0) {                                                               <* 
+ *>          DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                           <* 
+ *>          return rce;                                                              <* 
+ *>       }                                                                           <* 
+ *>       if (c == 1)  break;                                                         <* 
+ *>       /+---(sleep)-----------------------+/                                       <* 
+ *>       rc = nanosleep (&t, NULL);                                                  <* 
+ *>       DEBUG_PROG   yLOG_value    ("nanosleep" , rc);                              <* 
+ *>       if (rc < 0) {                                                               <* 
+ *>          DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                           <* 
+ *>          return rce;                                                              <* 
+ *>       }                                                                           <* 
+ *>       /+---(done)------------------------+/                                       <* 
+ *>    }                                                                              <* 
+ *>    /+---(check on duplicate)-------------+/                                       <* 
+ *>    --rce;  if (rc != 1) {                                                         <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit     (__FUNCTION__);                                     <* 
+ *>    return x_tries;                                                                <* 
+ *> }                                                                                 <*/
+
 char         /*--> initialize variables ------------------[ ------ [ ------ ]-*/
 PROG__init              (int a_argc, char *a_argv [])
 {
@@ -565,8 +619,8 @@ PROG_pseudo             (int a_argc, char *a_argv [])
    switch (MY.my_report) {
    case  '·' : break;
    case  '!' : REPORT_quarter (MY.my_fore_act);      break;
-   /*> case  'p' : PAGE_single ();                    break;                          <*/
-   /*> case  'P' : PAGE_multi  ();                    break;                          <*/
+               /*> case  'p' : PAGE_single ();                    break;                          <*/
+               /*> case  'P' : PAGE_multi  ();                    break;                          <*/
    case  'b' : BACK_report ("(stdout)");              break;
    }
    if (strcmp (MY.my_shortcut, "") != 0) {

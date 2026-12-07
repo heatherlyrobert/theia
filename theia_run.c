@@ -50,34 +50,34 @@ static void      o___PROGRAM_________________o (void) {;}
 char
 RUN_clear               (int i)
 {
+   /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_senter  (__FUNCTION__);
    DEBUG_CONF   yLOG_sint    (i);
-   /*---(eterm)----------*/
-   G_runs [i].ru_eterm   =  0;
-   ystrlcpy (G_runs [i].ru_back , "", LEN_TERSE);
-   ystrlcpy (G_runs [i].ru_fore , "", LEN_TERSE);
-   /*---(window)---------*/
-   ystrlcpy (G_runs [i].ru_hex  , "", LEN_LABEL);
+   /*---(theia master)---*/
+   yconv_hint  (i, "ll", NULL, G_runs [i].ru_hint);
    G_runs [i].ru_winid   =  0;
-   G_runs [i].ru_stack   = -1;
-   G_runs [i].ru_desk    =  0;
-   ystrlcpy (G_runs [i].ru_title, "", LEN_HUND);
-   G_runs [i].ru_type    = '´';
-   ystrlcpy (G_runs [i].ru_purpose  , "", LEN_LABEL);
-   ystrlcpy (G_runs [i].ru_hint     , "", LEN_SHORT);
-   /*---(position)-------*/
-   G_runs [i].ru_left    =  0;
-   G_runs [i].ru_topp    =  0;
-   G_runs [i].ru_wide    =  0;
-   G_runs [i].ru_tall    =  0;
-   G_runs [i].ru_size    = '´';
-   G_runs [i].ru_scrn    = '´';
-   G_runs [i].ru_locn    = '´';
-   /*---(running)--------*/
-   G_runs [i].ru_use       =  0;
+   ystrlcpy (G_runs [i].ru_hex    , "", LEN_LABEL);
+   ystrlcpy (G_runs [i].ru_back   , "", LEN_TERSE);
+   ystrlcpy (G_runs [i].ru_fore   , "", LEN_TERSE);
+   /*---(yEXEC)----------*/
+   G_runs [i].ru_eterm   =  0;
+   G_runs [i].ru_use     =  0;
+   G_runs [i].ru_lvl     =  0;
+   ystrlcpy (G_runs [i].ru_tty    , "", LEN_LABEL);
    ystrlcpy (G_runs [i].ru_pubname, "", LEN_LABEL);
    ystrlcpy (G_runs [i].ru_cmdline, "", LEN_RECD);
-   G_runs [i].ru_order     =  0;
+   G_runs [i].ru_type    = '´';
+   ystrlcpy (G_runs [i].ru_purpose, "", LEN_LABEL);
+   /*---(yX11)-----------*/
+   G_runs [i].ru_desk    =  0;
+   G_runs [i].ru_left    =  0;
+   G_runs [i].ru_topp    =  0;
+   G_runs [i].ru_scrn    ='´';
+   G_runs [i].ru_locn    ='´';
+   G_runs [i].ru_wide    =  0;
+   G_runs [i].ru_tall    =  0;
+   G_runs [i].ru_size    ='´';
+   ystrlcpy (G_runs [i].ru_title  , "", LEN_HUND);
    /*---(done)-----------*/
    DEBUG_CONF   yLOG_sexit   (__FUNCTION__);
    return 0;
@@ -113,7 +113,7 @@ static void      o___SEARCH__________________o (void) {;}
 short RUN_count  (void)  { return G_nrun; }
 
 short
-RUN__search             (char a_type, char a_dir, short a_eterm, long a_winid, char a_purpose [LEN_LABEL], char a_hint [LEN_TERSE], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF])
+RUN__search             (char a_type, char a_dir, int a_eterm, long a_winid, char a_purpose [LEN_LABEL], char a_hint [LEN_TERSE], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -218,14 +218,14 @@ RUN__search             (char a_type, char a_dir, short a_eterm, long a_winid, c
    if (r_back  != NULL)  ystrlcpy (r_back , G_runs  [c].ru_back , LEN_TERSE);
    if (r_fore  != NULL)  ystrlcpy (r_fore , G_runs  [c].ru_fore , LEN_SHORT);
    if (r_eterm != NULL)  *r_eterm = G_runs [c].ru_eterm;
-   if (d_entry != NULL)  ystrlcpy (d_entry, RUN__entry (c)     , LEN_HALF);
+   if (d_entry != NULL)  ystrlcpy (d_entry, RUN_entry (c)     , LEN_HALF);
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
    return c;
 }
 
 short
-RUN_by_cursor           (char a_dir, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF])
+RUN_by_cursor           (char a_dir, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF])
 {
    return RUN__search ('>', a_dir, -1, -1, NULL, NULL, r_winid, r_back, r_fore, r_eterm, d_entry);
 }
@@ -238,25 +238,25 @@ RUN_by_cursor_direct    (char a_dir)
 }
 
 short
-RUN_by_eterm            (short a_eterm, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], char d_entry [LEN_HALF])
+RUN_by_eterm            (int a_eterm, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], char d_entry [LEN_HALF])
 {
    return RUN__search ('e', -1, a_eterm, -1, NULL, NULL, r_winid, r_back, r_fore, NULL, d_entry);
 }
 
 short
-RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF])
+RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF])
 {
    return RUN__search ('w', -1, -1, a_winid, NULL, NULL, NULL, r_back, r_fore, r_eterm, d_entry);
 }
 
 short
-RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF])
+RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF])
 {
    return RUN__search ('p', -1, -1, -1, a_purpose, NULL, r_winid, r_back, r_fore, r_eterm, d_entry);
 }
 
 short
-RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF])
+RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF])
 {
    return RUN__search ('h', -1, -1, NULL, NULL, a_hint, r_winid, r_back, r_fore, r_eterm, d_entry);
 }
@@ -347,8 +347,11 @@ RUN_by_sticky           (char a_ref [LEN_LABEL])
 /*====================------------------------------------====================*/
 static void      o___EXISTANCE_______________o (void) {;}
 
+/*> åhn  ---------winid hex------ bg---- fg   epid-- ---use pubname------------- cmdline---------------------------------   D left topp S L wide tall Z   title------------------------- T terse---------------  Ïæ   <*/
+/*> å´·  ·············- ´········ ´····· ´·   ···562 ·····- ´··················· ´·······································   0 ···- ···- ´ ´ ···- ···- ´   ´····························· ´ ´···················  Ïæ   <*/
+
 char
-RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
+RUN_handler             (char a_match, char a_recd [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -364,10 +367,10 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
    int         x_eterm     =    0;
    char        x_back      [LEN_TERSE] = "";
    char        x_fore      [LEN_TERSE] = "";
-   char        x_hex       [LEN_LABEL] = "·";
+   char        x_hex       [LEN_LABEL] = "";
    long        x_ref       =    0;
-   char        x_stack     =   -1;
-   char        x_desk      =   -1;
+   /*> char        x_stack     =   -1;                                                <*/
+   char        x_desk      =    0;
    char        x_exist     =    0;
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
@@ -409,18 +412,22 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
          if (l != 6)  {
             if (strcmp (x_field, "·") == 0) {
                DEBUG_CONF   yLOG_note    ("default value");
+               strcpy  (x_back, "");
             } else { rc = --rce; break; }
+         } else {
+            ystrlcpy  (x_back, x_field, LEN_TERSE);
          }
-         ystrlcpy  (x_back, x_field, LEN_TERSE);
          DEBUG_CONF   yLOG_info    ("x_back"    , x_back);
          break;
       case  2 :  /* foreground           */
          if (l != 2)  {
             if (strcmp (x_field, "·") == 0) {
                DEBUG_CONF   yLOG_note    ("default value");
+               strcpy  (x_fore, "");
             } else { rc = --rce; break; }
+         } else {
+            ystrlcpy  (x_fore, x_field, LEN_TERSE);
          }
-         ystrlcpy  (x_fore, x_field, LEN_TERSE);
          DEBUG_CONF   yLOG_info    ("x_fore"    , x_fore);
          break;
       case  3 :  /* window reference     */
@@ -446,22 +453,25 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
           *> }                                                                        <*/
          DEBUG_CONF   yLOG_value   ("x_ref"     , x_ref);
          break;
-      case  4 :  /* stacking order       */
-         if (l == 0 || strcmp (x_field, "·") == 0) {
-            DEBUG_CONF   yLOG_note    ("default value");
-            break;
-         }
-         x_stack = atoi (x_field);
-         DEBUG_CONF   yLOG_value   ("x_stack"   , x_stack);
-         break;
-      case  5 :  /* desktop              */
-         if (l == 0 || strcmp (x_field, "·") == 0) {
-            DEBUG_CONF   yLOG_note    ("default value");
-            break;
-         }
-         x_desk  = atoi (x_field);
-         DEBUG_CONF   yLOG_value   ("x_desk"    , x_desk);
-         break;
+         /*> case  4 :  /+ stacking order       +/                                       <* 
+          *>    if (l == 0 || strcmp (x_field, "·") == 0) {                              <* 
+          *>       DEBUG_CONF   yLOG_note    ("default value");                          <* 
+          *>       break;                                                                <* 
+          *>    }                                                                        <* 
+          *>    x_stack = atoi (x_field);                                                <* 
+          *>    DEBUG_CONF   yLOG_value   ("x_stack"   , x_stack);                       <* 
+          *>    break;                                                                   <*/
+         /*> case  5 :  /+ desktop              +/                                       <* 
+          *>    if (l == 0 || strcmp (x_field, "·") == 0) {                              <* 
+          *>       DEBUG_CONF   yLOG_note    ("default value");                          <* 
+          *>       x_desk = 0;                                                           <* 
+          *>       break;                                                                <* 
+          *>    } else {                                                                 <* 
+          *>       x_desk  = atoi (x_field);                                             <* 
+          *>       if (x_desk < 0 || x_desk > 7)  x_desk = 0;                            <* 
+          *>    }                                                                        <* 
+          *>    DEBUG_CONF   yLOG_value   ("x_desk"    , x_desk);                        <* 
+          *>    break;                                                                   <*/
       }
       if (rc < 0)  break;
       ++c;
@@ -488,8 +498,8 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
       DEBUG_CONF   yLOG_info    ("r_hex"     , G_runs [n].ru_hex);
       G_runs [n].ru_winid = x_ref;
       DEBUG_CONF   yLOG_value   ("r_winid"   , G_runs [n].ru_winid);
-      G_runs [n].ru_stack = x_stack;
-      DEBUG_CONF   yLOG_value   ("r_stack"   , G_runs [n].ru_stack);
+      /*> G_runs [n].ru_stack = x_stack;                                              <*/
+      /*> DEBUG_CONF   yLOG_value   ("r_stack"   , G_runs [n].ru_stack);              <*/
       G_runs [n].ru_desk  = x_desk;
       DEBUG_CONF   yLOG_value   ("r_desk"    , G_runs [n].ru_desk);
    }
@@ -508,39 +518,112 @@ RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD])
 static void      o___EXIM____________________o (void) {;}
 
 char
-RUN__add_eterm          (short a_rpid, cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_state, short a_ppid)
+RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   char        t           [LEN_RECD]  = "";
+   short       c           =    0;
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_CONF   yLOG_point   ("a_pubname" , a_pubname);
-   --rce;  if (a_pubname == NULL) {
+   /*---(look for existing)--------------*/
+   DEBUG_CONF   yLOG_value   ("a_rpid"    , a_rpid);
+   c = RUN_by_eterm (a_rpid, NULL, NULL, NULL, NULL);
+   DEBUG_CONF   yLOG_value   ("c"         , c);
+   if (c >= 0) {
+      DEBUG_CONF   yLOG_note    ("already exists");
+   }
+   /*---(or, add a new one)--------------*/
+   else {
+      DEBUG_CONF   yLOG_note    ("adding to end");
+      c = G_nrun;
+      G_runs [c].ru_eterm = a_rpid;
+      ++G_nrun;
+   }
+   /*---(save data)----------------------*/
+   G_runs [c].ru_winid   = a_winid;
+   yconv_4hex (NULL, G_runs [c].ru_winid, LEN_LABEL, 'f', '2', G_runs [c].ru_hex);
+   ystrldchg (G_runs [c].ru_hex, '0', '·', LEN_LABEL);
+   if (G_runs [c].ru_hex [3] == '·')  G_runs [c].ru_hex [3] = '0';
+   G_runs [c].ru_use     = a_use;
+   if      (a_lvl < 0) G_runs [c].ru_lvl     = 0;
+   else if (a_lvl > 9) G_runs [c].ru_lvl     = 9;
+   else                G_runs [c].ru_lvl     = a_lvl;
+   if (a_tty     != NULL)  ystrlcpy (G_runs [c].ru_tty    , a_tty    , LEN_LABEL);
+   if (a_pubname != NULL)  ystrlcpy (G_runs [c].ru_pubname, a_pubname, LEN_LABEL);
+   if (a_cmdline != NULL)  ystrlcpy (G_runs [c].ru_cmdline, a_cmdline, LEN_RECD);
+   G_runs [c].ru_type    = a_type;
+   if (a_purpose != NULL)  ystrlcpy (G_runs [c].ru_purpose, a_purpose, LEN_LABEL);
+   /*---(complete)-----------------------*/
+   DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+   return 1;
+}
+
+char
+RUN_add_colors          (char a_force, int a_rpid, char a_theia_bg [LEN_TERSE], char a_theia_fg [LEN_SHORT])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   short       c           =    0;
+   /*---(header)-------------------------*/
+   DEBUG_CONF   yLOG_enter   (__FUNCTION__);
+   /*---(look for existing)--------------*/
+   DEBUG_CONF   yLOG_value   ("a_rpid"    , a_rpid);
+   c = RUN_by_eterm (a_rpid, NULL, NULL, NULL, NULL);
+   DEBUG_CONF   yLOG_value   ("c"         , c);
+   /*---(quick out)----------------------*/
+   --rce;  if (c < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_CONF   yLOG_info    ("a_pubname" , a_pubname);
-   /*---(filter)-------------------------*/
-   if (strcmp (a_pubname, "Eterm") != 0) {
-      DEBUG_CONF   yLOG_note    ("not an eterm");
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+   /*---(save data)----------------------*/
+   if (a_theia_bg != NULL && a_theia_bg [0] != '\0') {
+      if (strcmp (G_runs [c].ru_back, "") == 0)  ystrlcpy (G_runs [c].ru_back, a_theia_bg, LEN_TERSE);
+      else if (a_force == 'y')                   ystrlcpy (G_runs [c].ru_back, a_theia_bg, LEN_TERSE);
    }
-   /*---(add entry)----------------------*/
-   sprintf (t, "%-6d § ·      § ·  §", a_rpid);
-   rc = RUN_handler ('-', t);
-   DEBUG_CONF   yLOG_value   ("create"    , rc);
-   --rce;  if (rc <  0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+   if (a_theia_fg != NULL && a_theia_fg [0] != '\0') {
+      if (strcmp (G_runs [c].ru_fore, "") == 0)  ystrlcpy (G_runs [c].ru_fore, a_theia_fg, LEN_SHORT);
+      else if (a_force == 'y')                   ystrlcpy (G_runs [c].ru_fore, a_theia_fg, LEN_SHORT);
    }
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
-   return 0;
+   return 1;
 }
+
+char
+RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   short       c           =    0;
+   /*---(header)-------------------------*/
+   DEBUG_CONF   yLOG_enter   (__FUNCTION__);
+   /*---(look for existing)--------------*/
+   DEBUG_CONF   yLOG_value   ("a_rpid"    , a_rpid);
+   c = RUN_by_eterm (a_rpid, NULL, NULL, NULL, NULL);
+   DEBUG_CONF   yLOG_value   ("c"         , c);
+   /*---(quick out)----------------------*/
+   --rce;  if (c < 0) {
+      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save data)----------------------*/
+   G_runs [c].ru_desk = a_desk;
+   G_runs [c].ru_left = a_left;
+   G_runs [c].ru_topp = a_topp;
+   G_runs [c].ru_scrn = a_scrn;
+   G_runs [c].ru_locn = a_locn;
+   G_runs [c].ru_wide = a_wide;
+   G_runs [c].ru_tall = a_tall;
+   G_runs [c].ru_size = a_size;
+   if (a_title != NULL)  ystrlcpy (G_runs [c].ru_title, a_title, LEN_HUND);
+   /*---(complete)-----------------------*/
+   DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+   return 1;
+}
+
 
 char
 RUN__read               (char a_unit, cchar a_name [LEN_PATH])
@@ -570,7 +653,7 @@ RUN__read               (char a_unit, cchar a_name [LEN_PATH])
    }
    /*---(add all eterms)-----------------*/
    if (a_unit == '-') {
-      rc = yEXEC_data_filter (0, "Eterm", 0, RUN__add_eterm);
+      /*> rc = yEXEC_data_filter (0, "Eterm", 0, RUN__add_eterm);                     <*/
       DEBUG_FILE   yLOG_value   ("filter"    , rc);
       --rce;  if (rc < 0)  {
          DEBUG_FILE   yLOG_exit    (__FUNCTION__);
@@ -625,76 +708,76 @@ RUN__read               (char a_unit, cchar a_name [LEN_PATH])
 
 char RUN_read   (cchar a_name [LEN_PATH]) { return RUN__read ('-', a_name); }
 
-char
-RUN__classify         (cchar a_title [LEN_HUND], cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_note [LEN_LABEL])
-{
-   char        x_type      =  '·';
-   char       *p           = NULL;
-   char        t           [LEN_HUND]  = "";
-   int         l           =    0;
-   l = strlen (a_cmdline);
-   if (strcmp (a_pubname, "vi") == 0) {
-      if (strncmp (a_cmdline, "vi -c call HBUF_on() -c call HTAG_on() " , 39) == 0) {
-         if (strncmp (a_cmdline + 39, "master.unit ", 12) != 0) {
-            ystrlcpy (t, a_cmdline + 39, LEN_HUND);
-            x_type = 'E';
-         } else {
-            ystrlcpy (t, a_cmdline + 51, LEN_HUND);
-            x_type = 'U';
-         }
-         p = strchr (t, '.');
-         if (p != NULL)  p [0] = '\0';
-         p = strchr (t, '_');
-         if (p != NULL)  p [0] = '\0';
-      } else if (strcmp (a_cmdline + l - 5, ".ulog") == 0) {
-         ystrlcpy (t, a_cmdline + 30, LEN_HUND);
-         p = strchr (t, '.');
-         if (p != NULL)  p [0] = '\0';
-         p = strchr (t, '_');
-         if (p != NULL)  p [0] = '\0';
-         x_type = 'L';
-      } else if (strncmp (a_cmdline, "vi ", 3) == 0) {
-         ystrlcpy (t, a_cmdline + 3, LEN_HUND);
-         p = strchr (t, ' ');
-         if (p != NULL)  p [0] = '\0';
-         x_type = 'V';
-      } else {
-         x_type = 'v';
-      }
-   }
-   else if (strcmp (a_pubname, "less") == 0) {
-      if (strcmp (a_cmdline + l - 5, ".urun") == 0) {
-         p = strrchr (a_cmdline, ' ');
-         ystrlcpy (t, p + 1, LEN_HUND);
-         p = strchr (t, '.');
-         if (p != NULL)  p [0] = '\0';
-         p = strchr (t, '_');
-         if (p != NULL)  p [0] = '\0';
-         x_type = 'R';
-      } else if (strcmp (a_cmdline, "/usr/bin/less") == 0) {
-         ystrlcpy (t, "man"      , LEN_HUND);
-         x_type = 'm';
-      } else {
-         ystrlcpy (t, "·········", LEN_HUND);
-         x_type = 'l';
-      }
-   }
-   else if (strcmp (a_pubname, "theia") == 0) {
-      ystrlcpy (t, "´·´·´·´·´", LEN_HUND);
-      x_type = 'Ï';
-   }
-   else {
-      ystrlcpy (t, a_pubname, LEN_HUND);
-      x_type = '-';
-   }
-   /*---(save-back)----------------*/
-   if (x_type == 'U')  ystrlcat (t, "_unit", LEN_LABEL);
-   if (x_type == 'R')  ystrlcat (t, "_urun", LEN_LABEL);
-   if (x_type == 'L')  ystrlcat (t, "_ulog", LEN_LABEL);
-   ystrlcpy (a_note, t, LEN_LABEL);
-   /*---(return)-------------------*/
-   return x_type;
-}
+/*> char                                                                                                                                  <* 
+ *> RUN__classify         (cchar a_title [LEN_HUND], cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_note [LEN_LABEL])   <* 
+ *> {                                                                                                                                     <* 
+ *>    char        x_type      =  '·';                                                                                                    <* 
+ *>    char       *p           = NULL;                                                                                                    <* 
+ *>    char        t           [LEN_HUND]  = "";                                                                                          <* 
+ *>    int         l           =    0;                                                                                                    <* 
+ *>    l = strlen (a_cmdline);                                                                                                            <* 
+ *>    if (strcmp (a_pubname, "vi") == 0) {                                                                                               <* 
+ *>       if (strncmp (a_cmdline, "vi -c call HBUF_on() -c call HTAG_on() " , 39) == 0) {                                                 <* 
+ *>          if (strncmp (a_cmdline + 39, "master.unit ", 12) != 0) {                                                                     <* 
+ *>             ystrlcpy (t, a_cmdline + 39, LEN_HUND);                                                                                   <* 
+ *>             x_type = 'E';                                                                                                             <* 
+ *>          } else {                                                                                                                     <* 
+ *>             ystrlcpy (t, a_cmdline + 51, LEN_HUND);                                                                                   <* 
+ *>             x_type = 'U';                                                                                                             <* 
+ *>          }                                                                                                                            <* 
+ *>          p = strchr (t, '.');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          p = strchr (t, '_');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>       } else if (strcmp (a_cmdline + l - 5, ".ulog") == 0) {                                                                          <* 
+ *>          ystrlcpy (t, a_cmdline + 30, LEN_HUND);                                                                                      <* 
+ *>          p = strchr (t, '.');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          p = strchr (t, '_');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          x_type = 'L';                                                                                                                <* 
+ *>       } else if (strncmp (a_cmdline, "vi ", 3) == 0) {                                                                                <* 
+ *>          ystrlcpy (t, a_cmdline + 3, LEN_HUND);                                                                                       <* 
+ *>          p = strchr (t, ' ');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          x_type = 'V';                                                                                                                <* 
+ *>       } else {                                                                                                                        <* 
+ *>          x_type = 'v';                                                                                                                <* 
+ *>       }                                                                                                                               <* 
+ *>    }                                                                                                                                  <* 
+ *>    else if (strcmp (a_pubname, "less") == 0) {                                                                                        <* 
+ *>       if (strcmp (a_cmdline + l - 5, ".urun") == 0) {                                                                                 <* 
+ *>          p = strrchr (a_cmdline, ' ');                                                                                                <* 
+ *>          ystrlcpy (t, p + 1, LEN_HUND);                                                                                               <* 
+ *>          p = strchr (t, '.');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          p = strchr (t, '_');                                                                                                         <* 
+ *>          if (p != NULL)  p [0] = '\0';                                                                                                <* 
+ *>          x_type = 'R';                                                                                                                <* 
+ *>       } else if (strcmp (a_cmdline, "/usr/bin/less") == 0) {                                                                          <* 
+ *>          ystrlcpy (t, "man"      , LEN_HUND);                                                                                         <* 
+ *>          x_type = 'm';                                                                                                                <* 
+ *>       } else {                                                                                                                        <* 
+ *>          ystrlcpy (t, "·········", LEN_HUND);                                                                                         <* 
+ *>          x_type = 'l';                                                                                                                <* 
+ *>       }                                                                                                                               <* 
+ *>    }                                                                                                                                  <* 
+ *>    else if (strcmp (a_pubname, "theia") == 0) {                                                                                       <* 
+ *>       ystrlcpy (t, "´·´·´·´·´", LEN_HUND);                                                                                            <* 
+ *>       x_type = 'Ï';                                                                                                                   <* 
+ *>    }                                                                                                                                  <* 
+ *>    else {                                                                                                                             <* 
+ *>       ystrlcpy (t, a_pubname, LEN_HUND);                                                                                              <* 
+ *>       x_type = '-';                                                                                                                   <* 
+ *>    }                                                                                                                                  <* 
+ *>    /+---(save-back)----------------+/                                                                                                 <* 
+ *>    if (x_type == 'U')  ystrlcat (t, "_unit", LEN_LABEL);                                                                              <* 
+ *>    if (x_type == 'R')  ystrlcat (t, "_urun", LEN_LABEL);                                                                              <* 
+ *>    if (x_type == 'L')  ystrlcat (t, "_ulog", LEN_LABEL);                                                                              <* 
+ *>    ystrlcpy (a_note, t, LEN_LABEL);                                                                                                   <* 
+ *>    /+---(return)-------------------+/                                                                                                 <* 
+ *>    return x_type;                                                                                                                     <* 
+ *> }                                                                                                                                     <*/
 
 char
 RUN__stacking         (char a_unit)
@@ -805,7 +888,7 @@ RUN_gather            (void)
    rc = RUN__stacking ('-');
    /*---(classify)-----------------------*/
    for (i = 0; i < G_nrun; ++i) {
-      G_runs [i].ru_type = RUN__classify (G_runs [i].ru_title, G_runs [i].ru_pubname, G_runs [i].ru_cmdline, G_runs [i].ru_purpose);
+      /*> G_runs [i].ru_type = RUN__classify (G_runs [i].ru_title, G_runs [i].ru_pubname, G_runs [i].ru_cmdline, G_runs [i].ru_purpose);   <*/
    }
    /*---(complete)-----------------------*/
    DEBUG_FILE   yLOG_exit    (__FUNCTION__);
@@ -813,11 +896,12 @@ RUN_gather            (void)
 }
 
 char*
-RUN__entry              (int n)
+RUN__entry              (char a_type, int n)
 {
    /*---(locals)-----------+-----+-----+-*/
-   char        x_temp      [LEN_HUND]  = "";
+   char        x_temp      [LEN_HALF]  = "";
    /*---(theia)------------+-----+-----+-*/
+   char        x_hint      [LEN_SHORT] = "";
    char        x_winid     [LEN_LABEL] = "";
    char        x_hex       [LEN_TERSE] = "";
    char        x_back      [LEN_TERSE] = "";
@@ -825,6 +909,7 @@ RUN__entry              (int n)
    /*---(yEXEC)------------+-----+-----+-*/
    char        x_eterm     [LEN_TERSE] = "";
    char        x_use       [LEN_TERSE] = "";
+   char        x_tty       [LEN_LABEL] = "";
    char        x_pub       [LEN_DESC]  = "";
    char        x_cmd       [LEN_DESC]  = "";
    /*---(yX11)-------------+-----+-----+-*/
@@ -839,41 +924,49 @@ RUN__entry              (int n)
    if (n >= G_nrun)    return "(n/a)";
    if (n >= MAX_RUN)   return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)        return "hn  ---------winid hex------ bg---- fg   epid-- ---use pubname------------- cmdline---------------------------------   D left topp S L wide tall Z   title------------------------- T terse---------------  Ï";
-   if (n == -1)        return "´·  ·············- ´········ ´····· ´·   ·····- ·····- ´··················· ´·······································   ´ ···- ···- ´ ´ ···- ···- ´   ´····························· ´ ´···················  Ï";
+   if (n == -2) {
+      if (a_type == '-')  return "hn  ---------winid hex------ bg---- fg   epid-- ---use L tty------------ pubname------------- cmdline--------------------------------- T purpose-------------   D left topp S L wide tall Z title-------------------------  Ï";
+      else                return "hn § ---------winid § hex------ § bg---- § fg § epid-- § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § ";
+   }
+   if (n == -1) {
+      if (a_type == '-')  return "´·  ·············- ´········ ´····· ´·   ·····- ·····- ´··················· ´······································· ´ ´···················   ´ ···- ···- ´ ´ ···- ···- ´ ´·····························  Ï";
+      else                return "´· § ·············- § ´········ § ´····· § ´· § ·····- § ·····- § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § ";
+   }
    /*---(theia master)-------------------*/
+   ystrlcpy (x_hint , yconv_pad_direct  (G_runs  [n].ru_hint   ,  2, '‡', '.', '*'), LEN_TERSE);
    ystrlcpy (x_winid, yconv_padn_direct (G_runs  [n].ru_winid  , 14, '†', '.', '*'), LEN_LABEL);
    ystrlcpy (x_hex  , yconv_pad_direct  (G_runs  [n].ru_hex    ,  9, '‡', '.', '*'), LEN_TERSE);
    ystrlcpy (x_back , yconv_pad_direct  (G_runs  [n].ru_back   ,  6, '‡', '.', '*'), LEN_TERSE);
    ystrlcpy (x_fore , yconv_pad_direct  (G_runs  [n].ru_fore   ,  2, '‡', '.', '*'), LEN_SHORT);
-   sprintf (x_temp, "%-2.2s  %-14.14s %-9.9s %-6.6s %-2.2s   ",
-         G_runs [n].ru_hint, x_winid, x_hex, x_back, x_fore);
+   if (a_type == '-')  sprintf (x_temp, "%-2.2s  %-14.14s %-9.9s %-6.6s %-2.2s   ", x_hint, x_winid, x_hex, x_back, x_fore);
+   else                sprintf (x_temp, "%-2.2s § %-14.14s § %-9.9s § %-6.6s § %-2.2s § ", x_hint, x_winid, x_hex, x_back, x_fore);
    ystrlcpy (G_print, x_temp, LEN_HALF);
    /*---(yEXEC)--------------------------*/
    ystrlcpy (x_eterm, yconv_4direct     (G_runs  [n].ru_eterm  , 0.0, 6, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
-   ystrlcpy (x_use  , yconv_padn_direct (G_runs  [n].ru_use    ,  6, '†', '.', '*'), LEN_TERSE);
+   ystrlcpy (x_use  , yconv_4direct     (G_runs  [n].ru_use    , 0.0, 6, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_tty  , yconv_pad_direct  (G_runs  [n].ru_tty    , 15, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_pub  , yconv_pad_direct  (G_runs  [n].ru_pubname, 20, '‡', '.', '*'), LEN_DESC);
    ystrlcpy (x_cmd  , yconv_pad_direct  (G_runs  [n].ru_cmdline, 40, '‡', '.', '*'), LEN_DESC);
-   sprintf (x_temp, "%-6.6s %-6.6s %-20.20s %-40.40s   ",
-         x_eterm, x_use, x_pub, x_cmd);
-   ystrlcat (G_print, x_temp, LEN_HALF);
-   /*---(yX11 position)------------------*/
-   ystrlcpy (x_left , yconv_padn_direct (G_runs  [n].ru_left   ,  4, '†', '.', '*'), LEN_SHORT);
-   ystrlcpy (x_topp , yconv_padn_direct (G_runs  [n].ru_topp   ,  4, '†', '.', '*'), LEN_SHORT);
-   ystrlcpy (x_wide , yconv_padn_direct (G_runs  [n].ru_wide   ,  4, '†', '.', '*'), LEN_SHORT);
-   ystrlcpy (x_tall , yconv_padn_direct (G_runs  [n].ru_tall   ,  4, '†', '.', '*'), LEN_SHORT);
-   sprintf (x_temp, "%1d %-4.4s %-4.4s %c %c %-4.4s %-4.4s %c   ",
-         G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size);
-   ystrlcat (G_print, x_temp, LEN_HALF);
-   /*---(yX11 context)-------------------*/
-   ystrlcpy (x_title, yconv_pad_direct  (G_runs  [n].ru_title  , 30, '‡', '.', '*'), LEN_DESC);
    ystrlcpy (x_terse, yconv_pad_direct  (G_runs  [n].ru_purpose, 20, '‡', '.', '*'), LEN_DESC);
-   sprintf (x_temp, "%-30.30s %c %-20.20s  Ï",
-         x_title, G_runs [n].ru_type, x_terse);
+   if (a_type == '-')  sprintf (x_temp, "%-6.6s %-6.6s %d %-15.15s %-20.20s %-40.40s %c %20.20s   ", x_eterm, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);
+   else                sprintf (x_temp, "%-6.6s § %-6.6s § %d § %-15.15s § %-20.20s § %-40.40s § ", x_eterm, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);
+   ystrlcat (G_print, x_temp, LEN_HALF);
+   /*---(yX11)---------------------------*/
+   ystrlcpy (x_left , yconv_4direct     (G_runs  [n].ru_left   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_topp , yconv_4direct     (G_runs  [n].ru_topp   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_wide , yconv_4direct     (G_runs  [n].ru_wide   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_tall , yconv_4direct     (G_runs  [n].ru_tall   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_title, yconv_pad_direct  (G_runs  [n].ru_title  , 30, '‡', '.', '*'), LEN_DESC);
+   if (a_type == '-')  sprintf (x_temp, "%1d %-4.4s %-4.4s %c %c %-4.4s %-4.4s %c %-30.30s  Ï", G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size, x_title);
+   else                sprintf (x_temp, "%1d § %-4.4s § %-4.4s § %c § %c § %-4.4s § %-4.4s § %c § %-30.30s § ", G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size, x_title);
    ystrlcat (G_print, x_temp, LEN_HALF);
    /*---(complete)-----------------------*/
    return G_print;
 }
+
+char*  RUN_titles   (void)   { return RUN__entry ('-', -2); }
+char*  RUN_empty    (void)   { return RUN__entry ('-', -1); }
+char*  RUN_entry    (int n)  { return RUN__entry ('-',  n); }
 
 char
 RUN_write             (cchar a_name [LEN_PATH])
@@ -918,8 +1011,8 @@ RUN_write             (cchar a_name [LEN_PATH])
          ystrldchg (t, '0', '·', LEN_LABEL);
          if (t [3] == '·')  t [3] = '0';
       }
-      if (G_runs [i].ru_stack == -1)  strcpy (s, " ·");
-      else                         sprintf (s, "%2d", G_runs [i].ru_stack);
+      /*> if (G_runs [i].ru_stack == -1)  strcpy (s, " ·");                           <* 
+       *> else                         sprintf (s, "%2d", G_runs [i].ru_stack);       <*/
       fprintf (f, "%-6d  %-6.6s  %-2.2s  %-9.9s  %-2.2s  %2d  %-100.100s  %c  %-20.20s  %4d  %4d  %c  %c  %4d  %4d  %c  %6d  %-10.10s  %s \n",
             G_runs [i].ru_eterm, G_runs [i].ru_back , G_runs [i].ru_fore , t,
             s               , G_runs [i].ru_desk , G_runs [i].ru_title, G_runs [i].ru_type , G_runs [i].ru_purpose,
@@ -952,7 +1045,7 @@ RUN_write             (cchar a_name [LEN_PATH])
 static void      o___UNITTEST________________o (void) {;}
 
 char
-RUN__unit_force         (short a_eterm, char a_hint [LEN_SHORT], char a_back [LEN_TERSE], char a_fore [LEN_TERSE], char a_hex [LEN_TERSE], char a_terse [LEN_LABEL])
+RUN__unit_force         (int a_eterm, char a_hint [LEN_SHORT], char a_back [LEN_TERSE], char a_fore [LEN_TERSE], char a_hex [LEN_TERSE], char a_terse [LEN_LABEL])
 {
    double      v           =  0.0;
    G_runs [G_nrun].ru_eterm = a_eterm;
@@ -981,8 +1074,8 @@ RUN__unit               (char *a_question, int n)
       snprintf (unit_answer, LEN_HUND, "RUN count        : %d", G_nrun);
    }
    else if (strcmp (a_question, "entry"   )        == 0) {
-      if (G_runs [n].ru_stack >= 0)  sprintf (t, "%2d", G_runs [n].ru_stack);
-      else                          strcpy  (t, " ·");
+      /*> if (G_runs [n].ru_stack >= 0)  sprintf (t, "%2d", G_runs [n].ru_stack);     <* 
+       *> else                          strcpy  (t, " ·");                            <*/
       snprintf (unit_answer, LEN_HUND, "RUN entry   (%2d) : %-6d  %-2.2s  %-6.6s  %-2.2s  %-9.9s  %-2.2s  %-12.12s  %ld", n, G_runs [n].ru_eterm, G_runs [n].ru_hint, G_runs [n].ru_back, G_runs [n].ru_fore, G_runs [n].ru_hex, t, G_runs [n].ru_purpose, G_runs [n].ru_winid);
    }
    /*---(complete)-----------------------*/

@@ -61,8 +61,8 @@
 #define     P_BASENAME  "theia"
 #define     P_HOMEDIR   "/home/system/theia.xwin_terminal_configurator"
 #define     P_FULLPATH  "/usr/local/bin/theia"
-#define     P_SUFFIX    "···"
-#define     P_CONTENT   "···"
+#define     P_SUFFIX    "ttys"
+#define     P_CONTENT   "inventory of current eterm data"
 /*········· ··········· ´·····························´········································*/
 #define     P_SYSTEM    "gnu/linux   (powerful, ubiquitous, technical, and hackable)"
 #define     P_LANGUAGE  "ansi-c      (wicked, limitless, universal, and everlasting)"
@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1e"
-#define     P_VERTXT    "run is tightened, entry working, all searches unit-tested"
+#define     P_VERNUM    "1.1f"
+#define     P_VERTXT    "built much better yexex and yx11 function access"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -177,6 +177,8 @@
 #include    <stdlib.h>       /* C_ANSI : exit                                 */
 #include    <fcntl.h>        /* clibc  standard file control             */
 #include    <math.h>         /*                                          */
+#include    <time.h>         /* for nanosleep                            */
+#include    <sys/time.h>     /* for timespec                             */
 
 /*===[[ DE-FACTO STANDARD LIBRARIES ]]========================================*/
 #include    <ncurses.h>      /* CURSES : mvprintw, refresh, getch, ...        */
@@ -191,6 +193,8 @@
 #include    <yDLST_solo.h>
 #include    <yX11.h>
 
+
+typedef struct timespec  tTSPEC;
 
 
 #define     MAX_FORE        200
@@ -240,11 +244,15 @@ struct cRUN {
    char        ru_back     [LEN_TERSE];     /* background terse name          */
    char        ru_fore     [LEN_TERSE];     /* foreground refno               */
    /*---(yEXEC)-------------*/
-   short       ru_eterm;                    /* owning eterm pid               */
-   short       ru_use;                      /* current using pid              */
+   int         ru_eterm;                    /* owning eterm pid               */
+   int         ru_use;                      /* current using pid              */
+   char        ru_lvl;                      /* levels down to using process   */
+   char        ru_tty      [LEN_LABEL];     /* tty assigned to eterm          */
    char        ru_pubname  [LEN_LABEL];     /* current pid executable name    */
    char        ru_cmdline  [LEN_RECD];      /* current pid cmdline            */
-   /*---(yX11 position)-----*/
+   char        ru_type;                     /* window use based on title      */
+   char        ru_purpose  [LEN_LABEL];     /* classified by theia            */
+   /*---(yX11)--------------*/
    char        ru_desk;                     /* which desktop                  */
    short       ru_left;                     /* upper left                     */
    short       ru_topp;                     /* upper top                      */
@@ -253,13 +261,7 @@ struct cRUN {
    short       ru_wide;                     /* full width                     */
    short       ru_tall;                     /* full height                    */
    char        ru_size;                     /* standard sizing                */
-   /*---(yX11 context)------*/
    char        ru_title    [LEN_HUND];      /* current window title           */
-   char        ru_type;                     /* window use based on title      */
-   char        ru_purpose  [LEN_LABEL];     /* classified by theia            */
-   /*---(other)-------------*/
-   char        ru_stack;                    /* window stacking order          */
-   char        ru_order;
    /*---(done)--------------*/
 };
 extern tRUN   G_runs    [MAX_RUN];
@@ -271,7 +273,7 @@ extern int    G_crun;
 typedef    struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(overall)--------------*/
-   char        my_term        [LEN_LABEL];     /* type of terminal               */
+   char        my_term        [LEN_LABEL];     /* type of terminal            */
    /*---(arguments)------------*/
    char        my_identify;
    char        my_back_act    [LEN_TERSE];
@@ -389,21 +391,35 @@ char        RUN_reinit              (void);
 char        RUN_wrap                (void);
 /*········´ ´··············search·´ ´·········································*/
 short       RUN_count               (void);
-short       RUN__search             (char a_type, char a_dir, short a_eterm, long a_winid, char a_purpose [LEN_LABEL], char a_hint [LEN_TERSE], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
-short       RUN_by_cursor           (char a_dir, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+short       RUN__search             (char a_type, char a_dir, int a_eterm, long a_winid, char a_purpose [LEN_LABEL], char a_hint [LEN_TERSE], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_cursor           (char a_dir, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
 char*       RUN_by_cursor_direct    (char a_dir);
-short       RUN_by_eterm            (short a_eterm, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], char d_entry [LEN_HALF]);
-short       RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
-short       RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
-short       RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], short *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_eterm            (int a_eterm, long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], char d_entry [LEN_HALF]);
+short       RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
+short       RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
+/*········´ ´··············create·´ ´·········································*/
+char        RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL]);
+char        RUN_add_colors          (char a_force, int a_rpid, char a_theia_bg [LEN_TERSE], char a_theia_fg [LEN_SHORT]);
+char        RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND]);
+/*········´ ´················exim·´ ´·········································*/
+char        RUN_handler             (char a_match, char a_recd [LEN_RECD]);
 /*········´ ´···········reporting·´ ´·········································*/
-char*       RUN__entry              (int n);
+char*       RUN__entry              (char a_type, int n);
+char*       RUN_titles              (void);
+char*       RUN_empty               (void);
+char*       RUN_entry               (int n);
 /*········´ ´················DONE·´ ´·········································*/
 
 
 
 
-
+/*===[[ theia_run.c ]]==============(10)======================================*/
+/*········´ ´···········inventory·´ ´·········································*/
+char        YEXEC__classify         (char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char *r_type, char r_purpose [LEN_LABEL]);
+char        YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid);
+char        YEXEC_inventory         (void);
+/*········´ ´················DONE·´ ´·········································*/
 
 
 
@@ -418,18 +434,21 @@ char*       FORE__unit              (char *a_question, int n);
 /*---(search)---------------*/
 char        RUN_by_sticky           (char a_ref [LEN_LABEL]);
 /*---(create)---------------*/
-char        RUN_handler             (cchar a_match, cchar a_recd [LEN_RECD]);
 /*---(exim)-----------------*/
-char        RUN__add_eterm          (short a_rpid, cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_state, short a_ppid);
+char        RUN__add_eterm          (int a_rpid, cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_state, int a_ppid);
 char        RUN__read               (char a_unit, cchar a_name [LEN_PATH]);
 char        RUN_read                (cchar a_name [LEN_PATH]);
 char        RUN__classify           (cchar a_title [LEN_HUND], cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_note [LEN_LABEL]);
 char        RUN_gather              (void);
 char        RUN_write               (cchar a_name [LEN_PATH]);
 /*---(unittest)-------------*/
-char        RUN__unit_force         (short a_eterm, char a_hint [LEN_SHORT], char a_back [LEN_TERSE], char a_fore [LEN_TERSE], char a_hex [LEN_TERSE], char a_terse [LEN_LABEL]);
+char        RUN__unit_force         (int a_eterm, char a_hint [LEN_SHORT], char a_back [LEN_TERSE], char a_fore [LEN_TERSE], char a_hex [LEN_TERSE], char a_terse [LEN_LABEL]);
 char*       RUN__unit               (char *a_question, int n);
 /*---(done)-----------------*/
+
+
+
+
 
 
 
