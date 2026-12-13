@@ -101,7 +101,7 @@ static void      o___SEARCH__________________o (void) {;}
 short BACK_count  (void)  { return G_nback; }
 
 short
-BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
+BACK__search            (char a_type, char a_abbr [LEN_SHORT], char a_dir, char a_terse [LEN_TERSE], char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -116,6 +116,7 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
    if (d_entry != NULL)  strcpy (d_entry, "");
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
+   DEBUG_CONF   yLOG_char    ("a_type"    , a_type);
    /*---(quick-out)----------------------*/
    DEBUG_CONF    yLOG_value   ("G_nback"   , G_nback);
    --rce;  if (G_nback == 0) {
@@ -123,10 +124,17 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
       DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   --rce; if (a_type == 'a' && a_abbr  == NULL) {
+      DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce; if (a_type == 't' && a_terse == NULL) {
+      DEBUG_CONF    yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(by cursor)----------------------*/
-   DEBUG_CONF    yLOG_char    ("a_dir"     , a_dir);
-   DEBUG_CONF    yLOG_point   ("a_abbr"    , a_abbr);
-   --rce;  if (a_dir >= 0) {
+   --rce;  if (a_type == '>') {
+      DEBUG_CONF    yLOG_char    ("a_dir"     , a_dir);
       c = G_cback;
       DEBUG_CONF    yLOG_value   ("c"         , c);
       --rce;  switch (a_dir) {
@@ -169,10 +177,11 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
       /*---(done)------------------------*/
    }
    /*---(by abbreviation)----------------*/
-   else if (a_abbr != NULL) {
+   else if (a_type != 0 && strchr ("at", a_type) != NULL) {
       DEBUG_CONF    yLOG_info    ("a_abbr"    , a_abbr);
       for (i = 0; i < G_nback; ++i) {
-         if (strcmp (G_backs  [i].bg_abbr, a_abbr) != 0)  continue;
+         if (a_type == 'a' && strcmp (G_backs  [i].bg_abbr , a_abbr ) != 0)  continue;
+         if (a_type == 't' && strcmp (G_backs  [i].bg_terse, a_terse) != 0)  continue;
          c  = i;
       }
       DEBUG_CONF    yLOG_value   ("c"         , c);
@@ -204,26 +213,32 @@ BACK__search            (char a_abbr [LEN_SHORT], char a_dir, char r_abbr [LEN_S
 short
 BACK_by_abbr            (char a_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
-   return BACK__search (a_abbr, -1, NULL, r_terse, r_name, r_hex, r_value, d_entry);
+   return BACK__search ('a', a_abbr, -1, NULL, NULL, r_terse, r_name, r_hex, r_value, d_entry);
 }
 
 char*
 BACK_by_abbr_direct     (char a_abbr [LEN_SHORT])
 {
-   BACK__search (a_abbr, -1, NULL, NULL, NULL, NULL, NULL, G_print);
+   BACK__search ('a', a_abbr, -1, NULL, NULL, NULL, NULL, NULL, NULL, G_print);
    return G_print;
+}
+
+short
+BACK_by_terse           (char a_terse [LEN_TERSE], char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
+{
+   return BACK__search ('t', NULL, -1, a_terse, r_abbr, NULL, r_name, r_hex, r_value, d_entry);
 }
 
 short
 BACK_by_cursor          (char a_dir, char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND])
 {
-   return BACK__search (NULL, a_dir, r_abbr, r_terse, r_name, r_hex, r_value, d_entry);
+   return BACK__search ('>', NULL, a_dir, NULL, r_abbr, r_terse, r_name, r_hex, r_value, d_entry);
 }
 
 char*
 BACK_by_cursor_direct   (char a_dir)
 {
-   BACK__search (NULL, a_dir, NULL, NULL, NULL, NULL, NULL, G_print);
+   BACK__search ('>', NULL, a_dir, NULL, NULL, NULL, NULL, NULL, NULL, G_print);
    return G_print;
 }
 

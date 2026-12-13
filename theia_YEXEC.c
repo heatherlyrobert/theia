@@ -164,6 +164,7 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    int         x_use       =    0;
    char        x_pubname   [LEN_TITLE] = "";
    char        x_cmdline   [LEN_RECD]  = "";
+   int         x_bash      =    0;
    char        x_type      =  '-';
    char        x_purpose   [LEN_LABEL] = "";
    char        x_theia_bg  [LEN_TERSE] = "";
@@ -194,6 +195,7 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    DEBUG_CONF   yLOG_value   ("x_use"     , x_use);
    DEBUG_CONF   yLOG_info    ("x_pubname" , x_pubname);
    DEBUG_CONF   yLOG_info    ("x_cmdline" , x_cmdline);
+   DEBUG_CONF   yLOG_value   ("x_bash"    , x_bash);
    /*---(classify)-----------------------*/
    rc = YEXEC__classify (x_pubname, x_cmdline, &x_type, x_purpose);
    DEBUG_CONF   yLOG_value   ("classify"  , rc);
@@ -251,33 +253,4 @@ YEXEC_inventory         (void)
    return 0;
 }
 
-char
-YEXEC_gather          (void)
-{
-   /*---(locals)-----------+-----------+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        x_desk, x_type, x_curr, x_size, x_locn, x_scrn;
-   long        x_id        =    0;
-   char        x_title     [LEN_FULL]  = "";
-   short       x_left, x_topp, x_wide, x_tall;
-   int         x_eterm;
-   char        x_pubname   [LEN_LABEL] = "";
-   char        x_cmdline   [LEN_RECD]  = "";
-   int         x_lvl       =    0;
-   int         x_use       =    0;
-   int         i           =    0;
-   /*---(header)-------------------------*/
-   DEBUG_CONF   yLOG_enter   (__FUNCTION__);
-   /*---(using process)------------------*/
-   /*> for (i = 0; i < G_nrun; ++i) {                                                                                      <* 
-    *>    rc = yEXEC_find_eterm_use (G_runs [i].ru_eterm, &x_lvl, &x_use, G_runs [i].ru_pubname, G_runs [i].ru_cmdline);   <* 
-    *>    G_runs [i].ru_use = x_use;                                                                                       <* 
-    *>    if (G_runs [i].ru_winid == 0) {                                                                                  <* 
-    *>       if (G_runs [i].ru_eterm == MY.my_eterm)  G_runs [i].ru_winid = MY.my_winid;                                   <* 
-    *>    }                                                                                                                <* 
-    *> }                                                                                                                   <*/
-   /*---(complete)-----------------------*/
-   DEBUG_CONF   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+

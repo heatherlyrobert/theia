@@ -35,43 +35,35 @@
 /*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
+
 char
 YX11_gather             (void)
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   char        x_desk, x_type, x_curr, x_size, x_locn, x_scrn;
-   long        x_id        =    0;
+   long        x_winid     =    0;
+   char        x_desk, x_type, x_focus, x_size, x_locn, x_scrn;
    char        x_title     [LEN_FULL]  = "";
    short       x_left, x_topp, x_wide, x_tall;
-   int         x_eterm;
-   char        x_pubname   [LEN_LABEL] = "";
-   char        x_cmdline   [LEN_RECD]  = "";
-   int         x_lvl       =    0;
-   int         x_use       =    0;
-   int         i           =    0;
+   int         n           =    0;
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
    /*---(update data)--------------------*/
    rc = yX11_reset ();
    /*---(walk windows)-------------------*/
-   rc = yX11_win_by_cursor (YDLST_HEAD, &x_id, &x_desk, x_title, &x_type, &x_curr, &x_left, &x_topp, &x_scrn, &x_locn, &x_wide, &x_tall, &x_size);
+   rc = yX11_win_by_cursor (YDLST_HEAD, &x_winid, NULL, x_title, &x_focus, &x_type, &x_desk, &x_left, &x_topp, &x_scrn, &x_locn, &x_wide, &x_tall, &x_size, NULL);
+   DEBUG_FILE   yLOG_value   ("cursor"    , rc);
    while (rc >= 0) {
-      /*> printf ("  %1d  %-100.100s  %c %c  %4d %4d %c %c %4d %4d %c\n", x_desk, x_title, x_type, x_curr, x_left, x_topp, x_scrn, x_locn, x_wide, x_tall, x_size);   <*/
-      i = RUN_by_winid (x_id, NULL, NULL, NULL, NULL);
-      if (i >= 0) {
-         G_runs [i].ru_desk = x_desk;
-         G_runs [i].ru_left = x_left;
-         G_runs [i].ru_topp = x_topp;
-         G_runs [i].ru_scrn = x_scrn;
-         G_runs [i].ru_locn = x_locn;
-         G_runs [i].ru_wide = x_wide;
-         G_runs [i].ru_tall = x_tall;
-         G_runs [i].ru_size = x_size;
-         ystrlcpy (G_runs [i].ru_title, x_title, LEN_HUND);
+      /*> printf ("  %1d  %-100.100s  %c %c  %4d %4d %c %c %4d %4d %c\n", x_desk, x_title, x_type, x_focus, x_left, x_topp, x_scrn, x_locn, x_wide, x_tall, x_size);   <*/
+      n = RUN_by_winid (x_winid, NULL, NULL, NULL, NULL);
+      DEBUG_FILE   yLOG_value   ("x_winid"   , x_winid);
+      if (n >= 0) {
+         rc = RUN_add_yx11 (x_winid, x_desk, x_left, x_topp, x_scrn, x_locn, x_wide, x_tall, x_size, x_title);
+         DEBUG_FILE   yLOG_value   ("RUN_add"   , rc);
       }
-      rc = yX11_win_by_cursor (YDLST_NEXT, &x_id, &x_desk, x_title, &x_type, &x_curr, &x_left, &x_topp, &x_scrn, &x_locn, &x_wide, &x_tall, &x_size);
+      rc = yX11_win_by_cursor (YDLST_NEXT, &x_winid, NULL, x_title, &x_focus, &x_type, &x_desk, &x_left, &x_topp, &x_scrn, &x_locn, &x_wide, &x_tall, &x_size, NULL);
+      DEBUG_FILE   yLOG_value   ("cursor"    , rc);
    }
    /*---(complete)-----------------------*/
    DEBUG_FILE   yLOG_exit    (__FUNCTION__);

@@ -145,7 +145,7 @@ PROG__unit_title        (void)
    sleep (1);
    printf ("\e[9n");
    sleep (1);
-   rc = RUN_gather ();
+   /*> rc = RUN_gather ();                                                            <*/
    DEBUG_PROG   yLOG_value    ("run"       , rc);
    rc = yEXEC_find_my_eterm (getpid (), &(x_eterm));
    DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);
