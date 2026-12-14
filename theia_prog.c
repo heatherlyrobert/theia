@@ -187,72 +187,6 @@ static void      o___STARTUP____________o (void) {;}
  *>    return x_tries;                                                                <* 
  *> }                                                                                 <*/
 
-char
-PROG__singular          (void)
-{
-   /*---(locals)-------------------------*/
-   char        rce         =  -10;
-   int         x_running   =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter    (__FUNCTION__);
-   /*---(check uid)----------------------*/
-   --rce;  if (getuid () != 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check for normal version)-------*/
-   x_running = yEXEC_find ("theia", NULL);
-   DEBUG_PROG   yLOG_value   ("x_running" , x_running);
-   --rce;  if (x_running > 1) {
-      printf ("already running in normal mode\n");
-      DEBUG_PROG   yLOG_note    ("already running in normal mode");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check for debug version)--------*/
-   x_running = yEXEC_find ("theia_debug", NULL);
-   DEBUG_PROG   yLOG_value   ("x_running" , x_running);
-   --rce;  if (x_running > 1) {
-      printf ("already running in debug mode\n");
-      DEBUG_PROG   yLOG_note    ("already running in debug mode");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit     (__FUNCTION__);
-   return 0;
-}
-
-char
-PROG__term_type         (void)
-{
-   /*---(locals)-------------------------*/
-   char        rce         =  -10;
-   char        x_term      [LEN_LABEL] = "";
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter    (__FUNCTION__);
-   /*---(locals)-------------------------*/
-   strcpy   (x_term, "");
-   ystrlcpy (x_term, getenv ("TERM"), LEN_LABEL);
-   DEBUG_PROG   yLOG_info     ("TERM"      , x_term);
-   --rce;  if (strcmp (x_term, "linux") == 0) {
-      printf ("theia : not an Eterm, no action\n");
-      DEBUG_PROG   yLOG_note    ("using linux console (not supported)");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   } else if  (strcmp (x_term, "Eterm") == 0) {
-      DEBUG_PROG   yLOG_note    ("using eterm");
-   } else {
-      printf ("theia : unknown terminal type, no action\n");
-      DEBUG_PROG   yLOG_note    ("unknown terminal type");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit     (__FUNCTION__);
-   return 0;
-}
-
 char         /*--> initialize variables ------------------[ ------ [ ------ ]-*/
 PROG__init              (int a_argc, char *a_argv [])
 {
@@ -264,23 +198,31 @@ PROG__init              (int a_argc, char *a_argv [])
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter    (__FUNCTION__);
    /*---(check uid)----------------------*/
-   rc = PROG__singular ();
+   rc = BASE_singular ();
    DEBUG_PROG   yLOG_value    ("singular"  , rc);
    --rce;  if (rc < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(check terminal)-----------------*/
-   rc = PROG__term_type( );
+   rc = BASE_term_type( );
    DEBUG_PROG   yLOG_value    ("term_type" , rc);
    --rce;  if (rc < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(initialize)---------------------*/
+   /*---(clear data structures)----------*/
    FORE_init  ();
    BACK_init  ();
    RUN_init   ();
+   /*---(configure)----------------------*/
+   rc = CONF_read (THEIA_CONFIG);
+   DEBUG_PROG   yLOG_value    ("conf"      , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(configure)----------------------*/
    MY.my_identify = '·';
    /*> MY.my_theme    = 0;                                                            <*/
    MY.my_report   = '·';
@@ -291,141 +233,6 @@ PROG__init              (int a_argc, char *a_argv [])
    MY.my_eterm    = -1;
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit     (__FUNCTION__);
-   return 0;
-}
-
-char
-PROG__eterm_open        (char a_real)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        rc_open     =    0;
-   char        x_file      [LEN_HUND]  = "";
-   char        x_cmd       [LEN_FULL]  = "";
-   int         c           =    0;
-   FILE       *f           = NULL;
-   char        x_recd      [LEN_RECD]  = "";
-   int         x_len       =    0;
-   char        x_hex       [LEN_LABEL] = "";
-   char        t           [LEN_TERSE] = "";
-   int         x_wide      =    0;
-   char        x_back      [LEN_TERSE] = "";
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(notice)-------------------------*/
-   yURG_msg ('>', "theia --identify");
-   /*---(set file)-----------------------*/
-   if (a_real == 'y')  strcpy (x_file, "/tmp/theia_temp.txt");
-   else                strcpy (x_file, "/tmp/theia_unit_temp.txt");
-   /*---(get list))----------------------*/
-   sprintf (x_cmd, "wmctrl -l -G | grep \"Eterm 0.9.7\" | grep \"0    0    .... 20  \" > %s", x_file);
-   DEBUG_PROG   yLOG_info    ("x_cmd"     , x_cmd);
-   rc = system (x_cmd);
-   DEBUG_PROG   yLOG_value   ("system"    , rc);
-   --rce;  if (rc < 0) {
-      yURG_err (YURG_FATAL, "wmctrl -l -G query failed");
-      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check output)-------------------*/
-   c = yENV_lines (x_file);
-   DEBUG_PROG   yLOG_value   ("c"         , c);
-   --rce;  if (c < 1) {
-      yURG_err (YURG_FATAL, "wmctrl query identified zero lines");
-      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
-      return rce;
-   }
-   yURG_msg (' ', "   found %d lines", c);;
-   /*---(open file)----------------------*/
-   rc = yENV_open (x_file, "", 'w', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
-   --rce;  if (rc < 0 || f == NULL) {
-      yURG_err (YURG_FATAL, "wmctrl query could not be openned");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(read record)--------------------*/
-   rc = yENV_read (f, '-', '-', '-', '-', NULL, NULL, x_recd, NULL, &x_len);
-   DEBUG_PROG   yLOG_value   ("read"      , rc);
-   --rce;  if (rc <  0) {
-      DEBUG_PROG   yLOG_note    ("trouble reading");
-      rc = yENV_close (&f);
-      yURG_err (YURG_FATAL, "trouble reading file");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   --rce;  if (rc == RC_DONE) {
-      DEBUG_PROG   yLOG_note    ("already at end-of-file");
-      rc = yENV_close (&f);
-      yURG_err (YURG_FATAL, "no records found");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);
-   yURG_msg (' ', "   returned (%d) %då%sæ", rc, x_len, x_recd);;
-   /*---(close)--------------------------*/
-   rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
-   --rce;  if (rc < 0 || f != NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(parse window id hex)------------*/
-   sprintf (x_hex, "%-10.10s", x_recd);
-   yURG_msg (' ', "   window å%sæ", x_hex);
-   /*---(parse window width)-------------*/
-   sprintf (t, "%-4.4s", x_recd + 24);
-   x_wide = atoi (t);
-   printf ("   width    å%sæ %d\n", t, x_wide);
-   --rce;  if (x_wide < 592 && x_wide > 742) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   sprintf (MY.my_back_req, "%c", (x_wide - 592) / 6 + 'a');
-   yURG_msg (' ', "   back   å%cæ", x_back);
-   /*---(move window into place)---------*/
-   sprintf (x_cmd, "wmctrl -i -r %s -e 0,150,100,529,383 > /dev/null  2>&1", x_hex);
-   DEBUG_PROG   yLOG_info    ("x_cmd"     , x_cmd);
-   rc = system (x_cmd);
-   DEBUG_PROG   yLOG_value   ("system"    , rc);
-   --rce;  if (rc < 0) {
-      yURG_err (YURG_FATAL, "wmctrl failed to move windo into place");
-      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
-      return rce;
-   }
-   yURG_msg (' ', "   complete");
-   /*> if (l > 0) {                                                                              <* 
-    *>    if (strcmp (MY.my_back_req, "z") == 0) {                                               <* 
-    *>       rc = RUN_read  (FILE_RUNTIME);                                                      <* 
-    *>       printf ("read %d\n", rc);                                                           <* 
-    *>       DEBUG_PROG   yLOG_value   ("read"      , rc);                                       <* 
-    *>       n  = RUN_by_sticky (x_hex);                                                         <* 
-    *>       printf ("sticky %d\n", n);                                                          <* 
-    *>       DEBUG_PROG   yLOG_value   ("n"         , n);                                        <* 
-    *>       if (n >= 0) {                                                                       <* 
-    *>          DEBUG_PROG   yLOG_note    ("already exists");                                    <* 
-    *>          DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                        <* 
-    *>          return 1;                                                                        <* 
-    *>       }                                                                                   <* 
-    *>       RUN_reinit ();                                                                      <* 
-    *>       strcpy (MY.my_back_req, "k");                                                       <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -e 0,350,720,709,30  2>&1 > /dev/null", x_hex);   <* 
-    *>       system (x_recd);                                                                    <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -b add,sticky        2>&1 > /dev/null", x_hex);   <* 
-    *>       system (x_recd);                                                                    <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -b add,above         2>&1 > /dev/null", x_hex);   <* 
-    *>       printf ("system window\n");                                                         <* 
-    *>    } else {                                                                               <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -e 0,150,100,529,383 2>&1 > /dev/null", x_hex);   <* 
-    *>    }                                                                                      <* 
-    *>    system (x_recd);                                                                       <* 
-    *> }                                                                                         <*/
-   /*---(save colors)--------------------*/
-   ystrlcpy (MY.my_back_req, x_back, LEN_TERSE);
-   ystrlcpy (MY.my_fore_req, "95"  , LEN_TERSE);
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
@@ -457,7 +264,7 @@ PROG__args              (int a_argc, char *a_argv [])
       DEBUG_ARGS   yLOG_info  ("argument"  , a);
       ++x_args;
       /*---(reporting)-------------------*/
-      if      (strcmp (a, "--identify") == 0)    MY.my_identify = 'y';
+      if      (strcmp (a, "--identify") == 0)    { BASE_eterm_identify ('y');  exit (0); }
       else if (strcmp (a, "--close"   ) == 0)    MY.my_identify = 'x';
       /*> else if (strcmp (a, "-w"        ) == 0)    MY.my_report   = 'w';               <*/
       /*> else if (strcmp (a, "--wide"    ) == 0)    MY.my_report = 'w';                 <* 
@@ -580,7 +387,7 @@ PROG__begin             (void)
                printf ("   back      %s\n", MY.my_back_req);
             }
             if (strcmp (MY.my_back_req, "z") == 0) {
-               rc = RUN_read  (FILE_RUNTIME);
+               rc = RUN_read  (THEIA_RUNTIME);
                printf ("read %d\n", rc);
                DEBUG_PROG   yLOG_value   ("read"      , rc);
                n  = RUN_by_sticky (x_ref);
@@ -609,7 +416,7 @@ PROG__begin             (void)
    }
    if (MY.my_identify == 'x') {
       DEBUG_PROG   yLOG_note    ("updating after close of eterm window");
-      rc = RUN_read  (FILE_RUNTIME);
+      rc = RUN_read  (THEIA_RUNTIME);
       rc = yEXEC_find_my_eterm (getpid (), &(MY.my_eterm));
       DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);
       --rce;  if (rc < 0) {
@@ -626,7 +433,7 @@ PROG__begin             (void)
       n = rc;
       rc = RUN_clear  (n);
       /*> rc = RUN_gather ();                                                         <*/
-      rc = RUN_write (FILE_RUNTIME);
+      rc = RUN_write ('y');
       DEBUG_PROG   yLOG_exit    (__FUNCTION__);
       return 1;
    }
@@ -689,15 +496,8 @@ PROG_dawn               (void)
    char        x_desk      =    0;
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(configure)----------------------*/
-   rc = CONF_read (FILE_SCHEMES);
-   DEBUG_PROG   yLOG_value    ("conf"      , rc);
-   if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
    /*---(check terminal type)------------*/
-   rc = RUN_read  (FILE_RUNTIME);
+   rc = RUN_read  (THEIA_RUNTIME);
    DEBUG_PROG   yLOG_value    ("run"       , rc);
    rc = yEXEC_find_my_eterm (getpid (), &(MY.my_eterm));
    DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);
@@ -768,14 +568,14 @@ PROG_pseudo             (int a_argc, char *a_argv [])
       return rce;
    }
    /*---(catch up fifo)------------------*/
-   /*> rc = FIFO_listen (FILE_FIFO);                                                  <*/
-   /*> rc = FIFO_eater (FILE_FIFO);                                                   <*/
+   /*> rc = FIFO_listen (THEIA_FIFO);                                                  <*/
+   /*> rc = FIFO_eater (THEIA_FIFO);                                                   <*/
    /*> rc = FIFO_eater ("/tmp/xprop.txt");                                            <*/
    DEBUG_PROG   yLOG_value    ("listen"    , rc);
    /*---(run)----------------------------*/
    if (MY.my_eterm > 0)  {
       if (strcmp (MY.my_back_req, "·") != 0) {
-         BACK_set (MY.my_back_req);
+         BACK_set (MY.my_back_req, NULL);
       }
    }
    if (strcmp (MY.my_fore_req, "·") != 0) {
@@ -834,10 +634,10 @@ PROG_dusk               (void)
             m = FORE_by_abbr (MY.my_fore_req, 0, NULL, NULL, NULL, NULL, NULL);
             ystrlcpy (G_runs [n].ru_fore, G_fores [m].fg_abbr, LEN_TERSE);
          }
-         RUN_write (FILE_RUNTIME);
+         RUN_write ('y');
       }
       else if (MY.my_here != '·') {
-         RUN_write (FILE_RUNTIME);
+         RUN_write ('y');
       }
    }
    /*---(complete)-----------------------*/

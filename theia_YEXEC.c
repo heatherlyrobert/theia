@@ -185,7 +185,7 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
       return 0;
    }
    /*---(get current use)----------------*/
-   rc = yEXEC_find_eterm_use (a_rpid, &x_lvl, &x_use, x_pubname, x_cmdline);
+   rc = yEXEC_find_eterm_use (a_rpid, &x_lvl, &x_use, x_pubname, x_cmdline, &x_bash);
    DEBUG_CONF   yLOG_value   ("use"       , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
@@ -215,7 +215,7 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    DEBUG_CONF   yLOG_value   ("x_winid"   , x_winid);
    DEBUG_CONF   yLOG_info    ("x_tty"     , x_tty);
    /*---(save data to run)---------------*/
-   rc = RUN_add_yexec (a_rpid, x_winid, x_tty, x_lvl, x_use, x_pubname, x_cmdline, x_type, x_purpose);
+   rc = RUN_add_yexec (a_rpid, x_winid, x_tty, x_bash, x_lvl, x_use, x_pubname, x_cmdline, x_type, x_purpose);
    DEBUG_CONF   yLOG_value   ("save"      , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);

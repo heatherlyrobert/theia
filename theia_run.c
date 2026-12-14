@@ -61,6 +61,7 @@ RUN_clear               (int i)
    ystrlcpy (G_runs [i].ru_fore   , "", LEN_TERSE);
    /*---(yEXEC)----------*/
    G_runs [i].ru_eterm     =  0;
+   G_runs [i].ru_bash      =  0;
    G_runs [i].ru_use       =  0;
    G_runs [i].ru_lvl       =  0;
    ystrlcpy (G_runs [i].ru_tty    , "", LEN_LABEL);
@@ -350,7 +351,7 @@ RUN_by_sticky           (char a_ref [LEN_LABEL])
 static void      o___CREATE__________________o (void) {;}
 
 char
-RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL])
+RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], int a_bash, char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -377,10 +378,11 @@ RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], char 
    yconv_4hex (NULL, G_runs [c].ru_winid, LEN_LABEL, 'f', '2', G_runs [c].ru_hex);
    ystrldchg (G_runs [c].ru_hex, '0', '·', LEN_LABEL);
    if (G_runs [c].ru_hex [3] == '·')  G_runs [c].ru_hex [3] = '0';
-   G_runs [c].ru_use     = a_use;
+   G_runs [c].ru_bash    = a_bash;
    if      (a_lvl < 0) G_runs [c].ru_lvl     = 0;
    else if (a_lvl > 9) G_runs [c].ru_lvl     = 9;
    else                G_runs [c].ru_lvl     = a_lvl;
+   G_runs [c].ru_use     = a_use;
    if (a_tty     != NULL)  ystrlcpy (G_runs [c].ru_tty    , a_tty    , LEN_LABEL);
    if (a_pubname != NULL)  ystrlcpy (G_runs [c].ru_pubname, a_pubname, LEN_LABEL);
    if (a_cmdline != NULL)  ystrlcpy (G_runs [c].ru_cmdline, a_cmdline, LEN_RECD);
@@ -480,6 +482,7 @@ RUN__entry              (char a_type, int n)
    char        x_fore      [LEN_SHORT] = "";
    /*---(yEXEC)------------+-----+-----+-*/
    char        x_eterm     [LEN_TERSE] = "";
+   char        x_bash      [LEN_TERSE] = "";
    char        x_use       [LEN_TERSE] = "";
    char        x_tty       [LEN_LABEL] = "";
    char        x_pub       [LEN_DESC]  = "";
@@ -497,12 +500,12 @@ RUN__entry              (char a_type, int n)
    if (n >= MAX_RUN)   return "(overflow)";
    /*---(helpers)------------------------*/
    if (n == -2) {
-      if (a_type == '-')  return "hn  ---------winid hex------ bg---- fg   V epid-- ---use L tty------------ pubname------------- cmdline--------------------------------- T purpose-------------   D left topp S L wide tall Z title-------------------------  Ï";
-      else                return "hn § ---------winid § hex------ § bg---- § fg § V § epid-- § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § ";
+      if (a_type == '-')  return "hn  ---------winid hex------ bg---- fg   V epid-- --bash ---use L tty------------ pubname------------- cmdline--------------------------------- T purpose-------------   D left topp S L wide tall Z title-------------------------  Ï";
+      else                return "hn § ---------winid § hex------ § bg---- § fg § V § epid-- § --bash § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § ";
    }
    if (n == -1) {
-      if (a_type == '-')  return "´·  ·············- ´········ ´····· ´·   ´ ·····- ·····- ´··················· ´······································· ´ ´···················   ´ ···- ···- ´ ´ ···- ···- ´ ´·····························  Ï";
-      else                return "´· § ·············- § ´········ § ´····· § ´· § ´ § ·····- § ·····- § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § ";
+      if (a_type == '-')  return "´·  ·············- ´········ ´····· ´·   ´ ·····- ·····- ·····- ´ ´·············· ´··················· ´······································· ´ ´···················   ´ ···- ···- ´ ´ ···- ···- ´ ´·····························  Ï";
+      else                return "´· § ·············- § ´········ § ´····· § ´· § ´ § ·····- § ·····- § ·····- § ´ § ´·············· § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § ";
    }
    /*---(theia master)-------------------*/
    ystrlcpy (x_hint , yconv_pad_direct  (G_runs  [n].ru_hint   ,  2, '‡', '.', '*'), LEN_TERSE);
@@ -516,16 +519,15 @@ RUN__entry              (char a_type, int n)
    ystrlcpy (G_print, x_temp, LEN_HALF);
    /*---(yEXEC)--------------------------*/
    ystrlcpy (x_eterm, yconv_4direct     (G_runs  [n].ru_eterm  , 0.0, 6, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_bash , yconv_4direct     (G_runs  [n].ru_bash   , 0.0, 6, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_use  , yconv_4direct     (G_runs  [n].ru_use    , 0.0, 6, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_tty  , yconv_pad_direct  (G_runs  [n].ru_tty    , 15, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_pub  , yconv_pad_direct  (G_runs  [n].ru_pubname, 20, '‡', '.', '*'), LEN_DESC);
    ystrlcpy (x_cmd  , yconv_pad_direct  (G_runs  [n].ru_cmdline, 40, '‡', '.', '*'), LEN_DESC);
    ystrlcpy (x_terse, yconv_pad_direct  (G_runs  [n].ru_purpose, 20, '‡', '.', '*'), LEN_DESC);
-   /*> if (a_type == '-')  sprintf (x_temp, "%c %-6.6s %-6.6s %d %-15.15s %-20.20s %-40.40s %c %20.20s   " , G_runs [n].ru_verified, x_eterm, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);   <* 
-    *> else                sprintf (x_temp, "%c § %-6.6s § %-6.6s § %d § %-15.15s § %-20.20s § %-40.40s § ", G_runs [n].ru_verified, x_eterm, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);   <*/
-   if (a_type == '-')  ystrlcpy (x_format, "%c %-6.6s %-6.6s %d %-15.15s %-20.20s %-40.40s %c %20.20s   " , LEN_HUND);
-   else                ystrlcpy (x_format, "%c § %-6.6s § %-6.6s § %d § %-15.15s § %-20.20s § %-40.40s § ", LEN_HUND);
-   sprintf  (x_temp, x_format, G_runs [n].ru_verified, x_eterm, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);
+   if (a_type == '-')  ystrlcpy (x_format, "%c %-6.6s %-6.6s %-6.6s %d %-15.15s %-20.20s %-40.40s %c %-20.20s   " , LEN_HUND);
+   else                ystrlcpy (x_format, "%c § %-6.6s § %-6.6s § %-6.6s § %d § %-15.15s § %-20.20s § %-40.40s § %c § %-20.20s § ", LEN_HUND);
+   sprintf  (x_temp, x_format, G_runs [n].ru_verified, x_eterm, x_bash, x_use, G_runs [n].ru_lvl, x_tty, x_pub, x_cmd, G_runs [n].ru_type, x_terse);
    ystrlcat (G_print, x_temp, LEN_HALF);
    /*---(yX11)---------------------------*/
    ystrlcpy (x_left , yconv_4direct     (G_runs  [n].ru_left   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
@@ -533,8 +535,6 @@ RUN__entry              (char a_type, int n)
    ystrlcpy (x_wide , yconv_4direct     (G_runs  [n].ru_wide   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_tall , yconv_4direct     (G_runs  [n].ru_tall   , 0.0, 4, '†', 'i', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_title, yconv_pad_direct  (G_runs  [n].ru_title  , 30, '‡', '.', '*'), LEN_DESC);
-   /*> if (a_type == '-')  sprintf (x_temp, "%1d %-4.4s %-4.4s %c %c %-4.4s %-4.4s %c %-30.30s  Ï"                , G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size, x_title);   <* 
-    *> else                sprintf (x_temp, "%1d § %-4.4s § %-4.4s § %c § %c § %-4.4s § %-4.4s § %c § %-30.30s § ", G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size, x_title);   <*/
    if (a_type == '-')  ystrlcpy (x_format, "%1d %-4.4s %-4.4s %c %c %-4.4s %-4.4s %c %-30.30s  Ï"                , LEN_HUND);
    else                ystrlcpy (x_format, "%1d § %-4.4s § %-4.4s § %c § %c § %-4.4s § %-4.4s § %c § %-30.30s § ", LEN_HUND);
    sprintf  (x_temp, x_format, G_runs [n].ru_desk, x_left, x_topp, G_runs [n].ru_scrn, G_runs [n].ru_locn, x_wide, x_tall, G_runs [n].ru_size, x_title);
@@ -558,13 +558,13 @@ char*  RUN_entry    (int n)  { return RUN__entry ('-',  n); }
 static void      o___EXIM____________________o (void) {;}
 
 char
-RUN_handler             (char a_match, char a_recd [LEN_RECD])
+RUN_handler             (char a_force, char a_recd [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    char        x_recd      [LEN_RECD]  = "";
-   char        x_field     [LEN_LABEL] = "";
+   char        x_field     [LEN_HUND]  = "";
    char       *p           = NULL;
    char       *q           = "§";
    int         l           =    0;
@@ -576,7 +576,7 @@ RUN_handler             (char a_match, char a_recd [LEN_RECD])
    char        x_back      [LEN_TERSE] = "";
    char        x_fore      [LEN_TERSE] = "";
    int         x_eterm     =    0;
-   /*> char        x_stack     =   -1;                                                <*/
+   int         x_use       =    0;
    char        x_desk      =    0;
    char        x_exist     =    0;
    /*---(header)-------------------------*/
@@ -595,8 +595,9 @@ RUN_handler             (char a_match, char a_recd [LEN_RECD])
    n = G_nrun;
    /*---(parse record)----------------*/
    --rce;  while (p != NULL) {
-      ystrlcpy  (x_field, p, LEN_LABEL);
-      ystrltrim (x_field, ySTR_BOTH, LEN_LABEL);
+      ystrlcpy  (x_field, p, LEN_HUND);
+      if (c != 2)  ystrldchg  (x_field, '·', ' ', LEN_HUND);
+      ystrltrim (x_field, ySTR_BOTH, LEN_HUND);
       l = strlen (x_field);
       DEBUG_CONF   yLOG_complex ("parse"     , "%d, %2då%sæ", c, l, x_field);
       switch (c) {
@@ -619,14 +620,18 @@ RUN_handler             (char a_match, char a_recd [LEN_RECD])
          if (x_winid != v)  DEBUG_CONF   yLOG_note    ("winid and hex do not match");
          break;
       case  3 :  /* background           */
-         rc = BACK_by_terse (x_field, NULL, NULL, NULL, NULL, NULL);
-         if (rc < 0) { rc = --rce; break; }
+         if (strcmp (x_field, "´") != 0) {
+            rc = BACK_by_terse (x_field, NULL, NULL, NULL, NULL, NULL);
+            if (rc < 0) { rc = --rce; break; }
+         }
          ystrlcpy  (x_back, x_field, LEN_TERSE);
          DEBUG_CONF   yLOG_info    ("x_back"    , x_back);
          break;
       case  4 :  /* foreground           */
-         rc = FORE_by_abbr (x_field, NULL, NULL, NULL, NULL, NULL, NULL);
-         if (rc < 0) { rc = --rce; break; }
+         if (strcmp (x_field, "´") != 0) {
+            rc = FORE_by_abbr (x_field, NULL, NULL, NULL, NULL, NULL, NULL);
+            if (rc < 0) { rc = --rce; break; }
+         }
          ystrlcpy  (x_fore, x_field, LEN_SHORT);
          DEBUG_CONF   yLOG_info    ("x_fore"    , x_fore);
          break;
@@ -635,16 +640,6 @@ RUN_handler             (char a_match, char a_recd [LEN_RECD])
       case  6 :  /* eterm rpid           */
          x_eterm = atoi (x_field);
          DEBUG_CONF   yLOG_value   ("x_eterm"   , x_eterm);
-         /*> if (x_eterm == 0)  { rc = --rce;  break; }                               <*/
-         /*> rc = RUN_by_eterm (x_eterm, NULL, NULL, NULL, NULL);                       <* 
-          *> DEBUG_CONF   yLOG_value   ("by_eterm"  , rc);                              <* 
-          *> if (rc < 0 && a_match == 'y') {                                            <* 
-          *>    DEBUG_CONF   yLOG_note    ("does not match existing eterm, discard");   <* 
-          *>    rc = --rce;                                                             <* 
-          *>    break;                                                                  <* 
-          *> }                                                                          <* 
-          *> if (rc >= 0) n = rc;                                                       <*/
-         /*> rc = 0;                                                                  <*/
          break;
       }
       if (rc < 0)  break;
@@ -662,7 +657,9 @@ RUN_handler             (char a_match, char a_recd [LEN_RECD])
    }
    /*---(save out)--------------------*/
    x_exist = RUN_by_winid (x_winid, NULL, NULL, NULL, NULL);
-   if (x_exist < 0) {
+   if (x_exist >= 0)  n = x_exist;
+   if (x_exist >= 0 && a_force != 'y') ;
+   else {
       G_runs [n].ru_winid = x_winid;
       DEBUG_CONF   yLOG_value   ("r_winid"   , G_runs [n].ru_winid);
       ystrlcpy  (G_runs [n].ru_hex , x_hex , LEN_LABEL);
@@ -765,28 +762,29 @@ RUN__read               (char a_unit, cchar a_name [LEN_PATH])
 char RUN_read   (char a_file [LEN_PATH]) { return RUN__read ('-', a_file); }
 
 char
-RUN_write             (char a_file [LEN_PATH])
+RUN_write               (char a_real)
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        x_file      [LEN_HUND]  = "";
    FILE       *f           = NULL;
    int         i           =    0;
    int         c           =    0;
+   char        x_host      [LEN_HUND]  = "";
    char        x_heart     [LEN_HUND]  = "";
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_FILE   yLOG_point   ("a_file"    , a_file);
-   --rce;  if (a_file == NULL || a_file [0] == '\0') {
-      DEBUG_FILE   yLOG_exit    (__FUNCTION__);
-      return rce;
-   }
-   DEBUG_FILE   yLOG_info    ("a_file"    , a_file);
+   DEBUG_FILE   yLOG_info    ("a_real"    , a_real);
+   /*---(set output file)----------------*/
+   if (a_real == 'y')   strcpy (x_file, THEIA_RUNTIME);
+   else                 strcpy (x_file, THEIA_URUNTIME);
+   DEBUG_FILE   yLOG_info    ("x_file"    , x_file);
    /*---(heartbeat)----------------------*/
+   gethostname (x_host, LEN_HUND);
    yEXEC_heartbeat (getpid (), 0, NULL, NULL, x_heart);
    /*---(open file)----------------------*/
-   rc = yENV_open (a_file, "", 'w', &f);
+   rc = yENV_open (x_file, "", 'w', &f);
    DEBUG_PROG   yLOG_info    ("open"      , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
@@ -794,24 +792,32 @@ RUN_write             (char a_file [LEN_PATH])
    }
    /*---(file header)--------------------*/
    fprintf (f, "#!/usr/local/bin/theia\n");
-   fprintf (f, "##   %s %s\n", P_NAMESAKE, P_HERITAGE);
-   fprintf (f, "##   last update on å%sæ\n", x_heart);
    fprintf (f, "\n");
+   fprintf (f, "#ö origin···´··å%sæ\n"    , P_ONELINE);
+   fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);
+   fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+   fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);
+   fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);
+   fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());
+   fprintf (f, "#ú title····´··å%sæ\n"    , "inventory of eterm data");
+   fprintf (f, "\n");
+   fprintf (f, "#ò labels···´··å%sæ\n"    , RUN__entry ('F', -2));
+   fprintf (f, "#ù sizing···´··å%sæ\n"    , RUN__entry ('F', -1));
    /*---(read terminal)------------------*/
    for (i = 0; i < G_nrun; ++i) {
-      if (c % 5 == 0)  RUN__entry ('F', -2);
-      if (G_runs [i].ru_verified == '°') {
-         RUN__entry ('F', i);
-         ++c;
-      }
+      if (G_runs [i].ru_verified != '°')  continue;
+      if (c %  5 == 0)  fprintf (f, "\n");
+      if (c % 25 == 0)  fprintf (f, "%s\n", RUN__entry ('F', -2));
+      fprintf (f, "%s\n", RUN__entry ('F', i));
+      ++c;
    }
    /*---(file footer)--------------------*/
    fprintf (f, "\n");
-   fprintf (f, "## end-of-file.  %d lines.  done, finito, completare, whimper [Ï´···\n", c);
+   fprintf (f, "#ð included·´··å%dæ\n"    , c);
+   fprintf (f, "#ÿ total····´··å%dæ\n"    , G_nrun);
+   fprintf (f, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
    /*---(close file)---------------------*/
    fflush (f);
-   /*---(close)--------------------------*/
-   rc = fclose (f);
    rc = yENV_close (&f);
    DEBUG_PROG   yLOG_info    ("close"     , rc);
    --rce;  if (rc < 0 || f != NULL) {
@@ -844,6 +850,7 @@ RUN__unit_force         (int a_eterm, char a_hint [LEN_SHORT], char a_back [LEN_
    yconv_2hex (a_hex, NULL, &v);
    G_runs [G_nrun].ru_winid = v;
    ystrlcpy  (G_runs [G_nrun].ru_purpose, a_terse, LEN_LABEL);
+   G_runs [G_nrun].ru_verified = '°';
    ++G_nrun;
    return 0;
 }

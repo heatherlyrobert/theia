@@ -179,10 +179,13 @@ BACK__search            (char a_type, char a_abbr [LEN_SHORT], char a_dir, char 
    /*---(by abbreviation)----------------*/
    else if (a_type != 0 && strchr ("at", a_type) != NULL) {
       DEBUG_CONF    yLOG_info    ("a_abbr"    , a_abbr);
+      DEBUG_CONF    yLOG_info    ("a_terse"   , a_terse);
       for (i = 0; i < G_nback; ++i) {
+         DEBUG_CONF    yLOG_complex ("check"     , "%2d) %-2.2s %s", i, G_backs  [i].bg_abbr, G_backs  [i].bg_terse);
          if (a_type == 'a' && strcmp (G_backs  [i].bg_abbr , a_abbr ) != 0)  continue;
          if (a_type == 't' && strcmp (G_backs  [i].bg_terse, a_terse) != 0)  continue;
          c  = i;
+         break;
       }
       DEBUG_CONF    yLOG_value   ("c"         , c);
       --rce;  if (c == -1) {
@@ -325,7 +328,7 @@ BACK_handler            (char a_recd [LEN_RECD])
    DEBUG_CONF   yLOG_value   ("c"         , c);
    DEBUG_CONF   yLOG_value   ("rc"        , rc);
    --rce;  if (c < 5 || rc < 0) {
-      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(advance)---------------------*/
@@ -343,25 +346,32 @@ BACK_handler            (char a_recd [LEN_RECD])
 static void      o___SETTING_________________o (void) {;}
 
 char
-BACK_set                (char a_abbr [LEN_SHORT])
+BACK_set                (char a_abbr [LEN_SHORT], char a_terse [LEN_TERSE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   char        n           =    0;
+   char        n           =   -1;
+   char        x_abbr      [LEN_SHORT] = "";
    char        x_hex       [LEN_TERSE] = "";
    int         x_value     =    0;
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(find background)----------------*/
-   n = BACK_by_abbr (a_abbr, NULL, NULL, x_hex, &x_value, NULL);
-   DEBUG_PROG   yLOG_value   ("by_abbr"   , n);
+   if (a_abbr != NULL) {
+      n = BACK_by_abbr (a_abbr, NULL, NULL, x_hex, &x_value, NULL);
+      DEBUG_PROG   yLOG_value   ("by_abbr"   , n);
+      ystrlcpy (x_abbr, a_abbr, LEN_SHORT);
+   } else if (a_terse != NULL) {
+      n = BACK_by_terse (a_terse, &x_abbr, NULL, x_hex, &x_value, NULL);
+      DEBUG_PROG   yLOG_value   ("by_terse"  , n);
+   }
    --rce;  if (n < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(set actual)---------------------*/
-   ystrlcpy (MY.my_back_act, a_abbr, LEN_TERSE);
+   ystrlcpy (MY.my_back_act, x_abbr, LEN_SHORT);
    /*---(set background)-----------------*/
    DEBUG_GRAF  yLOG_info    ("x_hex"     , x_hex);
    DEBUG_GRAF  yLOG_value   ("x_value"   , x_value);

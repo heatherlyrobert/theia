@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1g"
-#define     P_VERTXT    "run export and import formats modernized and unit-tested"
+#define     P_VERNUM    "1.1h"
+#define     P_VERTXT    "writing new runtime file unit-tested"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -171,6 +171,8 @@
  */
 
 
+
+
 /*===[[ STANDARD C LIBRARIES ]]===============================================*/
 #include    <stdio.h>        /* C_ANSI : strcpy, strlen, strchr, strcmp, ...  */
 #include    <string.h>       /* C_ANSI : printf, snprintf, fgets, fopen, ...  */
@@ -194,12 +196,25 @@
 #include    <yX11.h>
 
 
+
+/*===[[ WORKING FILES ]]======================================================*/
+/*········´ ´··········production·´ ´·········································*/
+#define     THEIA_CONFIG            "/etc/theia.conf"
+#define     THEIA_RUNTIME           "/var/run/theia.ttys"
+#define     THEIA_FIFO              "/dev/theia.fifo"
+/*········´ ´········unit-testing·´ ´·········································*/
+#define     THEIA_UCONFIG           "/tmp/theia_unit.conf"
+#define     THEIA_URUNTIME          "/tmp/theia_unit.ttys"
+#define     THEIA_UFIFO             "/dev/theia_unit.fifo"
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
 typedef struct timespec  tTSPEC;
 
 
 #define     MAX_FORE        200
 #define     MAX_ENTRIES      18
-#define     FILE_SCHEMES   "/etc/theia.conf"
 
 typedef     struct cFORE    tFORE;
 struct cFORE {
@@ -232,7 +247,6 @@ extern int    G_cback;
 
 typedef     struct cRUN  tRUN;
 #define     MAX_RUN     400
-#define     FILE_RUNTIME   "/var/run/theia.ttys"
 
    /*> "end-of-data.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando.   <*/
 
@@ -279,8 +293,8 @@ struct cACCESSOR {
    char        my_identify;
    char        my_back_act    [LEN_TERSE];
    char        my_back_req    [LEN_TERSE];
-   char        my_fore_act    [LEN_TERSE];
-   char        my_fore_req    [LEN_TERSE];
+   char        my_fore_act    [LEN_SHORT];
+   char        my_fore_req    [LEN_SHORT];
    char        my_report;
    char        my_here;
    char        my_shortcut    [LEN_LABEL];
@@ -335,6 +349,14 @@ char        CONF_read               (char a_file [LEN_PATH]);
 
 
 
+/*===[[ theia_base.c ]]=============(14)======================================*/
+/*········´ ´·····················´ ´·········································*/
+char        BASE_singular           (void);
+char        BASE_term_type          (void);
+char        BASE_eterm_identify     (char a_real);
+/*········´ ´················DONE·´ ´·········································*/
+
+
 /*===[[ theia_back.c ]]=============(14)======================================*/
 /*········´ ´·············program·´ ´·········································*/
 char        BACK__purge             (void);
@@ -351,7 +373,7 @@ char*       BACK_by_cursor_direct   (char a_dir);
 /*········´ ´··············create·´ ´·········································*/
 char        BACK_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/
-char        BACK_set                (char a_abbr [LEN_SHORT]);
+char        BACK_set                (char a_abbr [LEN_SHORT], char a_terse [LEN_TERSE]);
 char        BACK_check              (char r_abbr [LEN_SHORT]);
 /*········´ ´···········reporting·´ ´·········································*/
 char*       BACK__entry             (int n);
@@ -401,7 +423,7 @@ short       RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char
 short       RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
 short       RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
 /*········´ ´··············create·´ ´·········································*/
-char        RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL]);
+char        RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], int a_bash, char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL]);
 char        RUN_add_colors          (char a_force, int a_rpid, char a_theia_bg [LEN_TERSE], char a_theia_fg [LEN_SHORT]);
 char        RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND]);
 /*········´ ´···········reporting·´ ´·········································*/
@@ -412,7 +434,7 @@ char*       RUN_entry               (int n);
 /*········´ ´················exim·´ ´·········································*/
 char        RUN_handler             (char a_match, char a_recd [LEN_RECD]);
 char        RUN_read                (char a_file [LEN_PATH]);
-char        RUN_write               (char a_name [LEN_PATH]);
+char        RUN_write               (char a_real);
 /*········´ ´················DONE·´ ´·········································*/
 
 

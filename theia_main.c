@@ -87,14 +87,14 @@ main               (int a_argc, char *a_argv [])
  *>       return rce;                                                                           <* 
  *>    }                                                                                        <* 
  *>    /+---(catch up fifo)------------------+/                                                 <* 
- *>    /+> rc = FIFO_listen (FILE_FIFO);                                                  <+/   <* 
- *>    /+> rc = FIFO_eater (FILE_FIFO);                                                   <+/   <* 
+ *>    /+> rc = FIFO_listen (THEIA_FIFO);                                                  <+/   <* 
+ *>    /+> rc = FIFO_eater (THEIA_FIFO);                                                   <+/   <* 
  *>    /+> rc = FIFO_eater ("/tmp/xprop.txt");                                            <+/   <* 
  *>    DEBUG_PROG   yLOG_value    ("listen"    , rc);                                           <* 
  *>    /+---(run)----------------------------+/                                                 <* 
  *>    if (MY.my_eterm > 0)  {                                                                     <* 
  *>       if (strcmp (MY.my_back_req, "·") != 0) {                                                 <* 
- *>          BACK_set (MY.my_back_req);                                                            <* 
+ *>          BACK_set (MY.my_back_req, NULL);                                                      <* 
  *>       }                                                                                     <* 
  *>    }                                                                                        <* 
  *>    if (strcmp (MY.my_fore_req, "·") != 0) {                                                    <* 
@@ -176,7 +176,7 @@ main               (int a_argc, char *a_argv [])
  *>     *> }                                                                              <+/             <* 
  *>    /+> printf ("before SCHEMES_read\n");                                           <+/                <* 
  *>    /+---(get schemes)--------------------+/                                                           <* 
- *>    rc = CONF_read (FILE_SCHEMES);                                                                     <* 
+ *>    rc = CONF_read (THEIA_CONFIG);                                                                     <* 
  *>    DEBUG_PROG   yLOG_value   ("schemes"   , rc);                                                      <* 
  *>    /+> if (strcmp ("00", MY.fore) != 0)     THEME_find   (MY.fore);                   <+/             <* 
  *>    /+> if (strchr ("*-", MY.back) == NULL)  BACK_find    (MY.back);               <+/                 <* 

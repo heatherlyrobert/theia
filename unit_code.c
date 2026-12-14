@@ -139,7 +139,7 @@ PROG__unit_title        (void)
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(check terminal type)------------*/
-   rc = RUN_read   (FILE_RUNTIME);
+   rc = RUN_read   (THEIA_RUNTIME);
    sleep (1);
    printf ("\e]2;testing");
    sleep (1);
@@ -164,7 +164,7 @@ PROG__unit_title        (void)
    /*> if (r_eterm != NULL)  *r_eterm = x_eterm;                                      <*/
    /*> if (r_title != NULL)  ystrlcpy (r_title, G_runs [n].ru_title, LEN_HUND);        <*/
    ystrlcpy (G_print, G_runs [n].ru_title, LEN_HUND);
-   rc = RUN_write  (FILE_RUNTIME);
+   rc = RUN_write  ('y');
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return G_print;

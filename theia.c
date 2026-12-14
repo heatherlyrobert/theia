@@ -420,8 +420,8 @@ void  o___RUNTIME_________o () { return; }
  *>    /+---(header)-------------------------+/                                                                                                                                                                       <* 
  *>    DEBUG_FILE   yLOG_enter   (__FUNCTION__);                                                                                                                                                                      <* 
  *>    /+---(open file)----------------------+/                                                                                                                                                                       <* 
- *>    f = fopen (FILE_RUNTIME, "w");                                                                                                                                                                                 <* 
- *>    DEBUG_FILE   yLOG_info    ("filename"  , FILE_RUNTIME);                                                                                                                                                        <* 
+ *>    f = fopen (THEIA_RUNTIME, "w");                                                                                                                                                                                 <* 
+ *>    DEBUG_FILE   yLOG_info    ("filename"  , THEIA_RUNTIME);                                                                                                                                                        <* 
  *>    DEBUG_FILE   yLOG_point   ("file"      , f);                                                                                                                                                                   <* 
  *>    --rce;  if (f == NULL) {                                                                                                                                                                                       <* 
  *>       DEBUG_FILE   yLOG_exit    (__FUNCTION__);                                                                                                                                                                   <* 
@@ -474,8 +474,8 @@ RUNTIME_read       (void)
     *> DEBUG_FILE   yLOG_enter   (__FUNCTION__);                                                    <* 
     *> G_nrun = 0;                                                                                  <* 
     *> /+---(open file)----------------------+/                                                     <* 
-    *> f = fopen (FILE_RUNTIME, "r");                                                               <* 
-    *> DEBUG_FILE   yLOG_info    ("filename"  , FILE_RUNTIME);                                      <* 
+    *> f = fopen (THEIA_RUNTIME, "r");                                                               <* 
+    *> DEBUG_FILE   yLOG_info    ("filename"  , THEIA_RUNTIME);                                      <* 
     *> DEBUG_FILE   yLOG_point   ("file"      , f);                                                 <* 
     *> --rce;  if (f == NULL) {                                                                     <* 
     *>    DEBUG_FILE   yLOG_exit    (__FUNCTION__);                                                 <* 
