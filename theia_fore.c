@@ -318,6 +318,13 @@ FORE_handler            (char a_recd [LEN_RECD])
    return 0;
 }
 
+
+
+/*====================------------------------------------====================*/
+/*===----                       set foreground                         ----===*/
+/*====================------------------------------------====================*/
+static void      o___SETTING_________________o (void) {;}
+
 char
 FORE_set           (char a_abbr [LEN_SHORT])
 {
@@ -345,8 +352,6 @@ FORE_set           (char a_abbr [LEN_SHORT])
       return rce;
    }
    DEBUG_PROG   yLOG_info    ("name"      , G_fores [n].fg_name);
-   /*---(set actual)---------------------*/
-   ystrlcpy (MY.my_fore_act, a_abbr, LEN_TERSE);
    /*---(set background)-----------------*/
    for (i = 0; i < 16; ++i) {
       x = ((int) i / 2) - 0 + ((i % 2) *  8);
@@ -451,39 +456,6 @@ FORE_report             (char a_file [LEN_PATH])
 
 
 
-/*====================------------------------------------====================*/
-/*===----                      unit test accessor                      ----===*/
-/*====================------------------------------------====================*/
-static void      o___UNITTEST________________o (void) {;}
 
-/*> char                                                                                                                           <* 
- *> FORE__unit_force        (char a_abbr [LEN_TERSE], char a_terse [LEN_TERSE], char a_name [LEN_LABEL], char a_hex [LEN_TERSE])   <* 
- *> {                                                                                                                              <* 
- *>    double      v           =  0.0;                                                                                             <* 
- *>    ystrlcpy  (G_fores [G_nfore].bg_abbr , a_abbr , LEN_TERSE);                                                                  <* 
- *>    ystrlcpy  (G_fores [G_nfore].bg_terse, a_terse, LEN_TERSE);                                                                  <* 
- *>    ystrlcpy  (G_fores [G_nfore].bg_name , a_name , LEN_LABEL);                                                                  <* 
- *>    ystrlcpy  (G_fores [G_nfore].bg_hex  , a_hex  , LEN_TERSE);                                                                  <* 
- *>    yconv_2hex (a_hex, NULL, &v);                                                                                                      <* 
- *>    G_fores [G_nfore].bg_value = v;                                                                                              <* 
- *>    ++G_nfore;                                                                                                                  <* 
- *>    return 0;                                                                                                                   <* 
- *> }                                                                                                                              <*/
-
-char*            /*--> unit test accessor ------------------------------*/
-FORE__unit              (char *a_question, int n)
-{
-   /*---(locals)-----------+-----------+-*/
-   int         c           =    0;
-   /*---(prepare)------------------------*/
-   ystrlcpy  (unit_answer, "FORE             : question not understood", LEN_HUND);
-   /*---(crontab name)-------------------*/
-   if      (strcmp (a_question, "count"   )        == 0) {
-      snprintf (unit_answer, LEN_HUND, "FORE count       : %d", G_nfore);
-   }
-   else if (strcmp (a_question, "entry"   )        == 0) {
-      snprintf (unit_answer, LEN_HUND, "FORE entry  (%2d) : %-2.2s  %-15.15s  %-7.7s/%-9d  %-7.7s/%-9d  %-7.7s/%d", n, G_fores [n].fg_abbr, G_fores [n].fg_name, G_fores [n].fg_hex [0], G_fores [n].fg_value [0], G_fores [n].fg_hex [7], G_fores [n].fg_value [7], G_fores [n].fg_hex [15], G_fores [n].fg_value [15]);
-   }
-   /*---(complete)-----------------------*/
-   return unit_answer;
-}
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/

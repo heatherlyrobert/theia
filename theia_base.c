@@ -118,7 +118,7 @@ BASE_eterm_identify     (char a_real)
    char        x_hex       [LEN_LABEL] = "";
    char        t           [LEN_TERSE] = "";
    int         x_wide      =    0;
-   char        x_back      [LEN_TERSE] = "";
+   char        x_back      [LEN_SHORT] = "";
    double      v           =  0.0;
    char        x_entry     [LEN_HUND]  = "";
    /*---(header)-------------------------*/
@@ -222,8 +222,8 @@ BASE_eterm_identify     (char a_real)
    yURG_msg ('-', "complete");
    yURG_msg (' ', "");
    /*> if (l > 0) {                                                                              <* 
-    *>    if (strcmp (MY.my_back_req, "z") == 0) {                                               <* 
-    *>       rc = RUN_read  (THEIA_RUNTIME);                                                      <* 
+    *>    if (strcmp (MY.my_back, "z") == 0) {                                               <* 
+    *>       rc = EXIM_read  ('y');                                                                   <* 
     *>       printf ("read %d\n", rc);                                                           <* 
     *>       DEBUG_PROG   yLOG_value   ("read"      , rc);                                       <* 
     *>       n  = RUN_by_sticky (x_hex);                                                         <* 
@@ -235,7 +235,7 @@ BASE_eterm_identify     (char a_real)
     *>          return 1;                                                                        <* 
     *>       }                                                                                   <* 
     *>       RUN_reinit ();                                                                      <* 
-    *>       strcpy (MY.my_back_req, "k");                                                       <* 
+    *>       strcpy (MY.my_back, "k");                                                       <* 
     *>       sprintf (x_recd, "wmctrl -i -r %s -e 0,350,720,709,30  2>&1 > /dev/null", x_hex);   <* 
     *>       system (x_recd);                                                                    <* 
     *>       sprintf (x_recd, "wmctrl -i -r %s -b add,sticky        2>&1 > /dev/null", x_hex);   <* 
@@ -248,8 +248,8 @@ BASE_eterm_identify     (char a_real)
     *>    system (x_recd);                                                                       <* 
     *> }                                                                                         <*/
    /*---(save colors)--------------------*/
-   ystrlcpy (MY.my_back_req, x_back, LEN_TERSE);
-   ystrlcpy (MY.my_fore_req, "95"  , LEN_TERSE);
+   ystrlcpy (MY.my_back, x_back, LEN_SHORT);
+   ystrlcpy (MY.my_fore, "95"  , LEN_TERSE);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

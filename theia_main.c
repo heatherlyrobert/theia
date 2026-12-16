@@ -93,19 +93,17 @@ main               (int a_argc, char *a_argv [])
  *>    DEBUG_PROG   yLOG_value    ("listen"    , rc);                                           <* 
  *>    /+---(run)----------------------------+/                                                 <* 
  *>    if (MY.my_eterm > 0)  {                                                                     <* 
- *>       if (strcmp (MY.my_back_req, "·") != 0) {                                                 <* 
- *>          BACK_set (MY.my_back_req, NULL);                                                      <* 
+ *>       if (strcmp (MY.my_back, "·") != 0) {                                                 <* 
+ *>          BACK_set (MY.my_back, NULL);                                                      <* 
  *>       }                                                                                     <* 
  *>    }                                                                                        <* 
- *>    if (strcmp (MY.my_fore_req, "·") != 0) {                                                    <* 
- *>       FORE_set (MY.my_fore_req);                                                               <* 
+ *>    if (strcmp (MY.my_fore, "·") != 0) {                                                    <* 
+ *>       FORE_set (MY.my_fore);                                                               <* 
  *>    }                                                                                        <* 
  *>    DEBUG_PROG   yLOG_char     ("report"    , MY.my_report);                                    <* 
  *>    switch (MY.my_report) {                                                                     <* 
  *>    case  '·' : break;                                                                       <* 
  *>    case  '!' : REPORT_quarter (MY.my_fore_act);      break;                                    <* 
- *>    case  'p' : PAGE_single ();                    break;                                    <* 
- *>    case  'P' : PAGE_multi  ();                    break;                                    <* 
  *>    case  'b' : BACK_report ("(stdout)");          break;                                    <* 
  *>    }                                                                                        <* 
  *>    if (strcmp (MY.my_shortcut, "") != 0) {                                                     <* 
@@ -198,7 +196,7 @@ main               (int a_argc, char *a_argv [])
  *>    }                                                                                                  <* 
  *>    if (MY.my_report == 'x')  return 0;                                                                   <* 
  *>    /+---(set back)-----------------------+/                                                           <* 
- *>    /+> if (MY.my_back_req == '*') {                                                                <*    <* 
+ *>    /+> if (MY.my_back == '*') {                                                                <*    <* 
  *>     *>    for (i = 1; i < G_nback; ++i) {                                                       <*    <* 
  *>     *>       /+> BACK_find    (G_backs [i]);                                              <+/   <*    <* 
  *>     *>       /+> BACK_set      ();                                                        <+/   <*    <* 

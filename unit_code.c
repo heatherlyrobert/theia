@@ -139,7 +139,7 @@ PROG__unit_title        (void)
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(check terminal type)------------*/
-   rc = RUN_read   (THEIA_RUNTIME);
+   rc = EXIM_read   ('y');
    sleep (1);
    printf ("\e]2;testing");
    sleep (1);
@@ -164,7 +164,7 @@ PROG__unit_title        (void)
    /*> if (r_eterm != NULL)  *r_eterm = x_eterm;                                      <*/
    /*> if (r_title != NULL)  ystrlcpy (r_title, G_runs [n].ru_title, LEN_HUND);        <*/
    ystrlcpy (G_print, G_runs [n].ru_title, LEN_HUND);
-   rc = RUN_write  ('y');
+   rc = EXIM_write  ('y');
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return G_print;
@@ -181,6 +181,29 @@ BACK__unit_force        (char a_abbr [LEN_TERSE], char a_terse [LEN_TERSE], char
    yconv_2hex  (a_hex, NULL, &v);
    G_backs [G_nback].bg_value = v;
    ++G_nback;
+   return 0;
+}
+
+char
+RUN__unit_force         (int a_eterm, char a_hex [LEN_TERSE], char a_back [LEN_TERSE], char a_fore [LEN_SHORT], char a_purpose [LEN_LABEL])
+{
+   /*---(locals)-----------+-----------+-*/
+   char        rc          =    0;
+   char        x_hex       [LEN_TERSE] = "";
+   double      v           =  0.0;
+   int         c           =    0;
+   /*> G_runs [G_nrun].ru_eterm = a_eterm;                                            <*/
+   /*> ystrlcpy  (G_runs [c].ru_back , a_back , LEN_TERSE);                           <*/
+   /*> ystrlcpy  (G_runs [c].ru_fore , a_fore , LEN_TERSE);                           <*/
+   ystrlcpy  (x_hex  , a_hex  , LEN_TERSE);
+   ystrldchg (x_hex, '0', '·' , LEN_TERSE);
+   yconv_2hex (a_hex, NULL, &v);
+   /*> G_runs [c].ru_winid = v;                                                       <*/
+   /*> ystrlcpy  (G_runs [c].ru_purpose, a_purpose, LEN_LABEL);                       <*/
+   rc = RUN_add_eterm  (a_eterm);
+   rc = RUN_add_yexec  (a_eterm, (long) v, "", 0, 0, 0, "", "", '´', a_purpose);
+   rc = RUN_add_colors ('y', a_eterm, a_back, a_fore);
+   /*> G_runs [c].ru_verified = '°';                                                  <*/
    return 0;
 }
 

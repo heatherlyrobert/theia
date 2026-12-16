@@ -353,30 +353,38 @@ BACK_set                (char a_abbr [LEN_SHORT], char a_terse [LEN_TERSE])
    char        rc          =    0;
    char        n           =   -1;
    char        x_abbr      [LEN_SHORT] = "";
+   char        x_terse     [LEN_TERSE] = "";
    char        x_hex       [LEN_TERSE] = "";
    int         x_value     =    0;
+   char        x_cmd       [LEN_HUND]  = "";
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(find background)----------------*/
    if (a_abbr != NULL) {
-      n = BACK_by_abbr (a_abbr, NULL, NULL, x_hex, &x_value, NULL);
+      n = BACK_by_abbr (a_abbr, x_terse, NULL, x_hex, &x_value, NULL);
       DEBUG_PROG   yLOG_value   ("by_abbr"   , n);
       ystrlcpy (x_abbr, a_abbr, LEN_SHORT);
    } else if (a_terse != NULL) {
       n = BACK_by_terse (a_terse, &x_abbr, NULL, x_hex, &x_value, NULL);
       DEBUG_PROG   yLOG_value   ("by_terse"  , n);
+      ystrlcpy (x_terse, a_terse, LEN_TERSE);
    }
    --rce;  if (n < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(set actual)---------------------*/
-   ystrlcpy (MY.my_back_act, x_abbr, LEN_SHORT);
+   DEBUG_PROG   yLOG_info    ("x_abbr"    , x_abbr);
+   DEBUG_PROG   yLOG_info    ("x_terse"   , x_terse);
    /*---(set background)-----------------*/
    DEBUG_GRAF  yLOG_info    ("x_hex"     , x_hex);
    DEBUG_GRAF  yLOG_value   ("x_value"   , x_value);
    printf ("\e]6;0;true");
    printf ("\e]6;2;tint;bg;0x%06x", x_value);
+   /*---(set environment)----------------*/
+   /*> printf  ("export theia_back=\"%s\";\n", x_terse);                              <*/
+   /*> sprintf (x_cmd, "export theia_back=\"%s\";", x_terse);                         <* 
+    *> DEBUG_GRAF  yLOG_info    ("x_cmd"     , x_value);                              <* 
+    *> rc = system (x_cmd);                                                           <*/
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -472,30 +480,5 @@ BACK_report             (char a_file [LEN_PATH])
 
 
 
-/*====================------------------------------------====================*/
-/*===----                      unit test accessor                      ----===*/
-/*====================------------------------------------====================*/
-static void      o___UNITTEST________________o (void) {;}
-
-char        unit_answer [LEN_RECD];
-char*            /*--> unit test accessor ------------------------------*/
-BACK__unit              (char *a_question, int n)
-{
-   /*---(locals)-----------+-----------+-*/
-   int         c           =    0;
-   /*---(prepare)------------------------*/
-   ystrlcpy  (unit_answer, "BACK             : question not understood", LEN_HUND);
-   /*---(crontab name)-------------------*/
-   if      (strcmp (a_question, "count"   )        == 0) {
-      snprintf (unit_answer, LEN_HUND, "BACK count       : %d", G_nback);
-   }
-   else if (strcmp (a_question, "entry"   )        == 0) {
-      snprintf (unit_answer, LEN_HUND, "BACK entry  (%2d) : %-2.2s  %-6.6s  %-15.15s  %-7.7s  %d", n, G_backs [n].bg_abbr, G_backs [n].bg_terse, G_backs [n].bg_name, G_backs [n].bg_hex, G_backs [n].bg_value);
-   }
-   /*---(complete)-----------------------*/
-   return unit_answer;
-}
-
-
-
 static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/
