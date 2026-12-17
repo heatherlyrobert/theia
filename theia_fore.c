@@ -344,7 +344,7 @@ FORE_set           (char a_abbr [LEN_SHORT])
       DEBUG_CONF   yLOG_exit    (__FUNCTION__);
       return rce;
    }
-   /*---(find background)----------------*/
+   /*---(find foreground)----------------*/
    n = FORE_by_abbr (a_abbr, 0, NULL, NULL, NULL, NULL, NULL);
    DEBUG_PROG   yLOG_value   ("by_abbr"   , n);
    --rce;  if (n < 0) {
@@ -352,7 +352,7 @@ FORE_set           (char a_abbr [LEN_SHORT])
       return rce;
    }
    DEBUG_PROG   yLOG_info    ("name"      , G_fores [n].fg_name);
-   /*---(set background)-----------------*/
+   /*---(set foreground)-----------------*/
    for (i = 0; i < 16; ++i) {
       x = ((int) i / 2) - 0 + ((i % 2) *  8);
       printf ("\e]P%1x%06x", x, G_fores [n].fg_value [i]);
@@ -386,7 +386,7 @@ FORE__entry             (int n)
    /*---(helpers)------------------------*/
    if (n == -2)        return "ab  name----------------  S  BRN---0  ------norm  ------8  ------dark    RED---1  ------norm  ------9  ------dark    GRN---2  ------norm  -----10  ------dark    YEL---3  ------norm  -----11  ------dark    BLU---4  ------norm  -----12  ------dark    PUR---5  ------norm  -----13  ------dark    GLD---6  ------norm  -----14  ------dark    CRI---7  ------norm  -----15  ------dark  Ï";
    if (n == -1)        return "´·  ´···················  -  ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-  Ï";
-   /*---(back line)----------------------*/
+   /*---(fore line)----------------------*/
    ystrlcpy (x_name , yconv_pad_direct  (G_fores [n].fg_name , 20, '‡', '.', '*'), LEN_TITLE);
    sprintf (G_print, "%-2.2s  %-20.20s  %c", G_fores [n].fg_abbr , x_name, G_fores [n].fg_style);
    for (i = 0; i < 16; ++i) {
@@ -402,49 +402,41 @@ FORE__entry             (int n)
 }
 
 char
-FORE_report             (char a_file [LEN_PATH])
+FORE_report             (char a_real)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        x_file      [LEN_HUND]  = "";
    FILE       *f           = NULL;
    int         i           =    0;
    int         c           =    0;
    char        x_curr      [LEN_TERSE] = "";
    char        x_save      [LEN_TERSE] = "";
-   /*---(find background)----------------*/
-   DEBUG_PROG   yLOG_point   ("a_file"    , a_file);
-   --rce;  if (a_file == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_info    ("a_file"    , a_file);
-   /*---(open report)--------------------*/
-   rc = yENV_open (a_file, "", 'w', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   char       *x_title     = "inventory of possible eterm foreground color themes";
+   /*---(header)-------------------------*/
+   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(set file)-----------------------*/
+   DEBUG_PROG   yLOG_char    ("a_real"    , a_real);
+   if (a_real == 'y')  strcpy (x_file, THEIA_OUTPUT);
+   else                strcpy (x_file, THEIA_UOUTPUT);
+   DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
+   /*---(header)-------------------------*/
+   rc = BASE_header (x_file, x_title, FORE__entry (-2), FORE__entry (-1), NULL, &f);
+   DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(header)-------------------------*/
-   fprintf (f, "#!%s\n", P_FULLPATH);
-   fprintf (f, "##   %s\n", P_ONELINE);
-   fprintf (f, "##   inventory of possible eterm foreground color schemes\n");
    /*---(inventory)----------------------*/
    for (i = 0; i < G_nfore; ++i) {
-      /*---(save current)----------------*/
-      strcpy (x_curr, G_fores [i].fg_abbr);
-      /*---(check for break)-------------*/
-      if (x_save [0] != x_curr [0]) fprintf (f, "\n%s\n", FORE__entry (-2));
+      if (i % 5 == 0) fprintf (f, "\n%s\n", FORE__entry (-2));
       fprintf (f, "%s\n", FORE__entry (i));
       ++c;
-      strcpy (x_save, x_curr);
    }
    /*---(footer)-------------------------*/
-   fprintf (f, "\n## end-of-data.  done, finito, completare, whimper [Ï´···\n");
-   /*---(close)--------------------------*/
-   rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   rc = BASE_footer  (c, G_nfore, &f);
+   DEBUG_PROG   yLOG_value   ("footer"    , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -453,7 +445,6 @@ FORE_report             (char a_file [LEN_PATH])
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
 }
-
 
 
 

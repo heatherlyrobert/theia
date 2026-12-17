@@ -86,11 +86,6 @@ main               (int a_argc, char *a_argv [])
  *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                        <* 
  *>       return rce;                                                                           <* 
  *>    }                                                                                        <* 
- *>    /+---(catch up fifo)------------------+/                                                 <* 
- *>    /+> rc = FIFO_listen (THEIA_FIFO);                                                  <+/   <* 
- *>    /+> rc = FIFO_eater (THEIA_FIFO);                                                   <+/   <* 
- *>    /+> rc = FIFO_eater ("/tmp/xprop.txt");                                            <+/   <* 
- *>    DEBUG_PROG   yLOG_value    ("listen"    , rc);                                           <* 
  *>    /+---(run)----------------------------+/                                                 <* 
  *>    if (MY.my_eterm > 0)  {                                                                     <* 
  *>       if (strcmp (MY.my_back, "·") != 0) {                                                 <* 
@@ -174,7 +169,7 @@ main               (int a_argc, char *a_argv [])
  *>     *> }                                                                              <+/             <* 
  *>    /+> printf ("before SCHEMES_read\n");                                           <+/                <* 
  *>    /+---(get schemes)--------------------+/                                                           <* 
- *>    rc = CONF_read (THEIA_CONFIG);                                                                     <* 
+ *>    rc = CONF_read ('y');                                                                              <* 
  *>    DEBUG_PROG   yLOG_value   ("schemes"   , rc);                                                      <* 
  *>    /+> if (strcmp ("00", MY.fore) != 0)     THEME_find   (MY.fore);                   <+/             <* 
  *>    /+> if (strchr ("*-", MY.back) == NULL)  BACK_find    (MY.back);               <+/                 <* 

@@ -36,61 +36,73 @@
 
 
 
-
-/*> char        s_backs   [52] = "";                                                  <*/
-
-
-
 char         /*--> read all schemes from source file -----[ ------ [ ------ ]-*/
-CONF_read               (char a_file [LEN_PATH])
+CONF_read               (char a_real)
 {
    /*---(locals)-----------+-----------+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_file      [LEN_HUND]  = "";
    FILE       *f           = NULL;          /* file handle for source file    */
-   char        rce         = -10;           /* return code for errors         */
-   char        rc          =   0;           /* generic return code            */
    char        x_recd      [LEN_RECD];
-   int         x_len;
-   int         x_lines     = 0;
+   int         x_len       =    0;
+   int         x_read      =    0;
+   int         x_accept    =    0;
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
+   /*---(set file)-----------------------*/
+   DEBUG_PROG   yLOG_char    ("a_real"    , a_real);
+   if (a_real == 'y')  strcpy (x_file, THEIA_CONFIG);
+   else                strcpy (x_file, THEIA_UCONFIG);
+   DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
    /*---(open file)----------------------*/
-   f = fopen (a_file, "r");
-   --rce;  if (f == NULL) {
-      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+   rc = yENV_open (x_file, "", 'r', &f);
+   DEBUG_PROG   yLOG_value   ("open"      , rc);
+   --rce;  if (rc < 0 || f == NULL) {
+      yURG_err (YURG_FATAL, "config file could not be openned");
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(read schemes)-------------------*/
    while (1) {
-      /*---(get record)------------------*/
-      fgets (x_recd, LEN_RECD, f);
-      if (feof(f))                     break;
-      ++x_lines;
-      DEBUG_CONF   yLOG_value   ("LINE"      , x_lines);
-      x_len = strlen (x_recd);
-      if (x_len <= 0)                  continue;
-      x_recd [--x_len] = '\0';
-      DEBUG_CONF   yLOG_info    ("x_recd"    , x_recd);
-      /*---(filter non-scheme lines)-----*/
-      if (x_len <= 0)                  continue;
-      if (x_recd [0] == '#')           continue;
-      if (x_recd [0] == ' ')           continue;
-      if (x_recd [0] == '\0')          continue;
+      /*---(read record)--------------------*/
+      rc = yENV_read (f, '-', '-', '-', 'y', &x_read, &x_accept, x_recd, NULL, &x_len);
+      DEBUG_PROG   yLOG_value   ("read"      , rc);
+      if (rc <  0) {
+         DEBUG_PROG   yLOG_note    ("trouble reading");
+         rc = yENV_close (&f);
+         DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      if (rc == RC_DONE) {
+         DEBUG_PROG   yLOG_note    ("already at end-of-file");
+         break;
+      }
+      DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);
       /*---(address themes)--------------*/
       if (strncmp (x_recd, "foreground ", 11) == 0) {
+         DEBUG_PROG   yLOG_note    ("identified a foreground entry");
          rc = FORE_handler (x_recd);
+         DEBUG_PROG   yLOG_value   ("handler"   , rc);
       }
       /*---(address backgrounds)---------*/
       else if (strncmp (x_recd, "background ", 11) == 0) {
+         DEBUG_PROG   yLOG_note    ("identified a background entry");
          rc = BACK_handler (x_recd);
+         DEBUG_PROG   yLOG_value   ("handler"   , rc);
       }
    }
    /*---(close file)---------------------*/
-   rc = fclose (f);
-   --rce;  if (rc != 0) {
-      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+   rc = yENV_close (&f);
+   DEBUG_PROG   yLOG_value   ("close"     , rc);
+   --rce;  if (rc < 0 || f != NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
    return 0;
 }
+
+
+

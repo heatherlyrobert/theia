@@ -162,13 +162,6 @@ PROG__init              (int a_argc, char *a_argv [])
    BACK_init  ();
    RUN_init   ();
    /*---(configure)----------------------*/
-   rc = CONF_read (THEIA_CONFIG);
-   DEBUG_PROG   yLOG_value    ("conf"      , rc);
-   if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(configure)----------------------*/
    MY.my_winid    = -1;
    MY.my_eterm    = -1;
    MY.my_action   = '·';
@@ -440,6 +433,13 @@ PROG_dawn               (void)
    char        x_desk      =    0;
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(configure)----------------------*/
+   rc = CONF_read ('y');
+   DEBUG_PROG   yLOG_value    ("conf"      , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(read ttys)----------------------*/
    rc = EXIM_read ('y');
    DEBUG_PROG   yLOG_value    ("import"    , rc);

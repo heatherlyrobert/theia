@@ -424,36 +424,32 @@ BACK__entry             (int n)
 }
 
 char
-BACK_report             (char a_file [LEN_PATH])
+BACK_report             (char a_real)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        x_file      [LEN_HUND]  = "";
    FILE       *f           = NULL;
    int         i           =    0;
    int         c           =    0;
    char        x_curr      [LEN_TERSE] = "";
    char        x_save      [LEN_TERSE] = "";
+   char       *x_title     = "inventory of possible eterm background shades";
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(find background)----------------*/
-   DEBUG_PROG   yLOG_point   ("a_file"    , a_file);
-   --rce;  if (a_file == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_info    ("a_file"    , a_file);
-   /*---(open report)--------------------*/
-   rc = yENV_open (a_file, "", 'w', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   /*---(set file)-----------------------*/
+   DEBUG_PROG   yLOG_char    ("a_real"    , a_real);
+   if (a_real == 'y')  strcpy (x_file, THEIA_OUTPUT);
+   else                strcpy (x_file, THEIA_UOUTPUT);
+   DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
+   /*---(header)-------------------------*/
+   rc = BASE_header (x_file, x_title, BACK__entry (-2), BACK__entry (-1), NULL, &f);
+   DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(header)-------------------------*/
-   fprintf (f, "#!%s\n", P_FULLPATH);
-   fprintf (f, "##   %s\n", P_ONELINE);
-   fprintf (f, "##   inventory of possible eterm background shades\n");
    /*---(inventory)----------------------*/
    for (i = 0; i < G_nback; ++i) {
       /*---(save current)----------------*/
@@ -465,10 +461,8 @@ BACK_report             (char a_file [LEN_PATH])
       strcpy (x_save, x_curr);
    }
    /*---(footer)-------------------------*/
-   fprintf (f, "\n## end-of-data.  done, finito, completare, whimper [Ï´···\n");
-   /*---(close)--------------------------*/
-   rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   rc = BASE_footer  (c, G_nback, &f);
+   DEBUG_PROG   yLOG_value   ("footer"    , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;

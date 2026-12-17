@@ -265,6 +265,7 @@ EXIM_write               (char a_real)
    FILE       *f           = NULL;
    int         i           =    0;
    int         c           =    0;
+   char        x_hint      [LEN_SHORT] = "";
    char        x_host      [LEN_HUND]  = "";
    char        x_heart     [LEN_HUND]  = "";
    /*---(header)-------------------------*/
@@ -297,6 +298,7 @@ EXIM_write               (char a_real)
    fprintf (f, "\n");
    fprintf (f, "#ò labels···´··å%sæ\n"    , RUN__entry ('F', -2));
    fprintf (f, "#ù sizing···´··å%sæ\n"    , RUN__entry ('F', -1));
+   fprintf (f, "#ù hint-max·´··å%sæ\n"    , RUN__entry ('F', -1));
    /*---(read terminal)------------------*/
    for (i = 0; i < G_nrun; ++i) {
       if (G_runs [i].ru_verified != '°')  continue;

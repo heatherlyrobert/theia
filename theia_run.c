@@ -491,6 +491,32 @@ RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, ch
 
 
 /*====================------------------------------------====================*/
+/*===----                     exim support                             ----===*/
+/*====================------------------------------------====================*/
+static void      o___EXIM____________________o (void) {;}
+
+char RUN_max_hint_reset      (void) {  G_next = -1; }
+
+char 
+RUN_max_hint_set        (char a_hint [LEN_SHORT])
+{
+   char        rc          =    0;
+   rc = yconv_unhint  (a_hint, "ll", &G_next);
+   if (rc < 0)  G_next = -1;
+   return 0;
+}
+
+char*
+RUN_max_hint_get        (void)
+{
+   if (G_next < 0)  strcpy (G_print, "--");
+   else             yconv_hint  (G_next, "ll", NULL, G_print);
+   return G_print;
+}
+
+
+
+/*====================------------------------------------====================*/
 /*===----                   output formatting                          ----===*/
 /*====================------------------------------------====================*/
 static void      o___DEBUGGING_______________o (void) {;}

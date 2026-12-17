@@ -85,14 +85,33 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1i"
-#define     P_VERTXT    "updated run data-structure and creation a little, cleaned others"
+#define     P_VERNUM    "1.1j"
+#define     P_VERTXT    "standardized report format and updated/unit-tested back and fore versions"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
 #define     P_REMINDER  "there are many better options, but i *own* every byte of this one"
 /*········· ··········· ´·····························´········································*/
 /*--------- 12345678901 ´123456789-123456789-123456789-123456789-123456789-123456789-123456789-*/
+
+/*
+ *
+ *   hints are two-letter codes assigned to each eterm window.  they must stay
+ *   consistent between runs to allow use in external macros and such.  when
+ *   windows are closed, hints are not reclaimed.  they can be forcably
+ *   reassigned and are totall reset if the computer is rebooted.
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ *
+ */
+
+
 
 
 
@@ -114,6 +133,10 @@
  *   end goal      : loosely coupled, strict interface, maintainable, portable
  *
  */
+
+
+
+
 /*===[[ SUMMARY ]]===========================================================*/
 
 /*   theia euryphaessa (wide-shinning) is one of the twelve greek titans and
@@ -201,11 +224,13 @@
 /*········´ ´··········production·´ ´·········································*/
 #define     THEIA_CONFIG            "/etc/theia.conf"
 #define     THEIA_RUNTIME           "/var/run/theia.ttys"
-#define     THEIA_FIFO              "/dev/theia.fifo"
+#define     THEIA_TEMP              "/tmp/theia_temp.txt"
+#define     THEIA_OUTPUT            "(stdout)"
 /*········´ ´········unit-testing·´ ´·········································*/
 #define     THEIA_UCONFIG           "/tmp/theia_unit.conf"
 #define     THEIA_URUNTIME          "/tmp/theia_unit.ttys"
-#define     THEIA_UFIFO             "/dev/theia_unit.fifo"
+#define     THEIA_UTEMP             "/tmp/theia_unit_temp.txt"
+#define     THEIA_UOUTPUT           "/tmp/theia_unit.txt"
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -346,15 +371,18 @@ char        PROG_shutdown           (void);
 /*---(done)-----------------*/
 
 
-char        CONF_read               (char a_file [LEN_PATH]);
+char        CONF_read               (char a_real);
 
 
 
 /*===[[ theia_base.c ]]=============(14)======================================*/
-/*········´ ´·····················´ ´·········································*/
+/*········´ ´············start-up·´ ´·········································*/
 char        BASE_singular           (void);
 char        BASE_term_type          (void);
 char        BASE_eterm_identify     (char a_real);
+/*········´ ´··············output·´ ´·········································*/
+char        BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_critical [LEN_LABEL], FILE **b_file);
+char        BASE_footer             (int a_count, int a_total, FILE **b_file);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -376,9 +404,9 @@ char        BACK_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/
 char        BACK_set                (char a_abbr [LEN_SHORT], char a_terse [LEN_TERSE]);
 char        BACK_check              (char r_abbr [LEN_SHORT]);
-/*········´ ´···········reporting·´ ´·········································*/
+/*········´ ´···········debugging·´ ´·········································*/
 char*       BACK__entry             (int n);
-char        BACK_report             (char a_file [LEN_PATH]);
+char        BACK_report             (char a_real);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -400,9 +428,9 @@ char        FORE_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/
 char        FORE_set                (char a_abbr [LEN_SHORT]);
 char        FORE_check              (char r_abbr [LEN_SHORT]);
-/*········´ ´···········reporting·´ ´·········································*/
+/*········´ ´···········debugging·´ ´·········································*/
 char*       FORE__entry             (int n);
-char        FORE_report             (char a_file [LEN_PATH]);
+char        FORE_report             (char a_real);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -428,6 +456,10 @@ char        RUN_add_eterm           (int a_rpid);
 char        RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], int a_bash, char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL]);
 char        RUN_add_colors          (char a_force, int a_rpid, char a_theia_bg [LEN_TERSE], char a_theia_fg [LEN_SHORT]);
 char        RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND]);
+/*········´ ´················exim·´ ´···(·4)··································*/
+char        RUN_max_hint_reset      (void);
+char        RUN_max_hint_set        (char a_hint [LEN_SHORT]);
+char*       RUN_max_hint_get        (void);
 /*········´ ´···········reporting·´ ´···(·4)··································*/
 char*       RUN__entry              (char a_type, int n);
 char*       RUN_titles              (void);

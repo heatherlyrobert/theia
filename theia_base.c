@@ -127,8 +127,8 @@ BASE_eterm_identify     (char a_real)
    yURG_msg ('>', "theia --identify");
    /*---(set file)-----------------------*/
    DEBUG_PROG   yLOG_char    ("a_real"    , a_real);
-   if (a_real == 'y')  strcpy (x_file, "/tmp/theia_temp.txt");
-   else                strcpy (x_file, "/tmp/theia_unit_temp.txt");
+   if (a_real == 'y')  strcpy (x_file, THEIA_TEMP);
+   else                strcpy (x_file, THEIA_UTEMP);
    DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
    /*---(get list))----------------------*/
    if (a_real == 'y') {
@@ -252,6 +252,80 @@ BASE_eterm_identify     (char a_real)
    ystrlcpy (MY.my_fore, "95"  , LEN_TERSE);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
+char
+BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_critical [LEN_LABEL], FILE **b_file)
+{
+   /*---(locals)-----------+-----------+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   FILE       *f           = NULL;
+   char        x_host      [LEN_HUND]  = "";
+   char        x_heart     [LEN_HUND]  = "";
+   /*---(defense)------------------------*/
+   --rce;  if (b_file   == NULL)  return rce;
+   --rce;  if (*b_file  != NULL)  return rce;
+   --rce;  if (a_file   == NULL)  return rce;
+   --rce;  if (a_title  == NULL)  return rce;
+   /*---(open report)--------------------*/
+   rc = yENV_open (a_file, "", 'w', &f);
+   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   --rce;  if (rc < 0 || f == NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(heartbeat)----------------------*/
+   gethostname (x_host, LEN_HUND);
+   yEXEC_heartbeat (getpid (), 0, NULL, NULL, x_heart);
+   /*---(file header)--------------------*/
+   fprintf (f, "#!%s\n"                   , P_FULLPATH);
+   fprintf (f, "\n");
+   fprintf (f, "#ö origin···´··å%sæ\n"    , P_FORMAL);
+   fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);
+   fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+   fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);
+   fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);
+   fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());
+   fprintf (f, "\n");
+   fprintf (f, "#ú title····´··å%sæ\n"    , a_title);
+   if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);
+   if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);
+   if (a_critical != NULL)  fprintf (f, "#ý critical·´··å%sæ\n"    , a_critical);
+   /*---(save-back)----------------------*/
+   *b_file = f;
+   /*---(complete)-----------------------*/
+   return 0;
+}
+
+char
+BASE_footer             (int a_count, int a_total, FILE **b_file)
+{
+   /*---(locals)-----------+-----------+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   FILE       *f           = NULL;
+   /*---(defense)------------------------*/
+   --rce;  if (b_file   == NULL)  return rce;
+   --rce;  if (*b_file  == NULL)  return rce;
+   /*---(prepare)------------------------*/
+   f = *b_file;
+   /*---(file footer)--------------------*/
+   fprintf (f, "\n");
+   fprintf (f, "#ð included·´··å%dæ\n"    , a_count);
+   fprintf (f, "#ÿ total····´··å%dæ\n"    , a_total);
+   fprintf (f, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
+   /*---(close)--------------------------*/
+   rc = yENV_close (&f);
+   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   --rce;  if (rc < 0 || f != NULL) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save-back)----------------------*/
+   *b_file = f;
+   /*---(complete)-----------------------*/
    return 0;
 }
 
