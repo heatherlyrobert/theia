@@ -697,3 +697,7 @@ PROG_shutdown           (void)
    DEBUG_PROG   yLOGS_end    ();
    return 0;
 }
+
+
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/

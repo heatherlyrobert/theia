@@ -380,12 +380,19 @@ FORE__entry             (int n)
    char        x_single    [LEN_HUND]  = "";
    int         i           =    0;
    /*---(defenses)-----------------------*/
-   if (n <  -2)        return "(underflow)";
+   if (n <  -3)        return "(underflow)";
    if (n >= G_nfore)   return "(n/a)";
    if (n >= MAX_FORE)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)        return "ab  name----------------  S  BRN---0  ------norm  ------8  ------dark    RED---1  ------norm  ------9  ------dark    GRN---2  ------norm  -----10  ------dark    YEL---3  ------norm  -----11  ------dark    BLU---4  ------norm  -----12  ------dark    PUR---5  ------norm  -----13  ------dark    GLD---6  ------norm  -----14  ------dark    CRI---7  ------norm  -----15  ------dark  Ï";
-   if (n == -1)        return "´·  ´···················  -  ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-  Ï";
+   if (n <  -1) {
+      ystrlcpy (G_print, "ab  name----------------  S  BRN---0  ------norm  ------8  ------dark    RED---1  ------norm  ------9  ------dark    GRN---2  ------norm  -----10  ------dark    YEL---3  ------norm  -----11  ------dark    BLU---4  ------norm  -----12  ------dark    PUR---5  ------norm  -----13  ------dark    GLD---6  ------norm  -----14  ------dark    CRI---7  ------norm  -----15  ------dark  Ï", LEN_HALF);
+      if (n == -2)  G_print [0] = G_print [1] = '#';
+      return G_print;
+   }
+   if (n == -1) {
+      ystrlcpy (G_print, "´·  ´···················  -  ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-    ´······  ·········-  ´······  ·········-  Ï", LEN_HALF);
+      return G_print;
+   }
    /*---(fore line)----------------------*/
    ystrlcpy (x_name , yconv_pad_direct  (G_fores [n].fg_name , 20, '‡', '.', '*'), LEN_TITLE);
    sprintf (G_print, "%-2.2s  %-20.20s  %c", G_fores [n].fg_abbr , x_name, G_fores [n].fg_style);
@@ -414,6 +421,8 @@ FORE_report             (char a_real)
    char        x_curr      [LEN_TERSE] = "";
    char        x_save      [LEN_TERSE] = "";
    char       *x_title     = "inventory of possible eterm foreground color themes";
+   char        x_labels    [LEN_HALF]  = "";
+   char        x_sizing    [LEN_HALF]  = "";
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(set file)-----------------------*/
@@ -422,7 +431,9 @@ FORE_report             (char a_real)
    else                strcpy (x_file, THEIA_UOUTPUT);
    DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
    /*---(header)-------------------------*/
-   rc = BASE_header (x_file, x_title, FORE__entry (-2), FORE__entry (-1), NULL, &f);
+   ystrlcpy (x_labels, FORE__entry (-3), LEN_HALF);
+   ystrlcpy (x_sizing, FORE__entry (-1), LEN_HALF);
+   rc = BASE_header (x_file, x_title, x_labels, x_sizing, NULL, &f);
    DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);

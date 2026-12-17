@@ -181,6 +181,7 @@ EXIM_read               (char a_real)
    int         x_len       =    0;
    int         x_read      =    0;
    int         x_accept    =    0;
+   char        x_hint      [LEN_SHORT] = "";
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
    DEBUG_FILE   yLOG_char    ("a_real"    , a_real);
@@ -193,15 +194,15 @@ EXIM_read               (char a_real)
    rc = RUN_reinit ();
    DEBUG_FILE   yLOG_value   ("purge"     , rc);
    /*---(add all eterms)-----------------*/
-   if (a_real == 'y') {
-      rc = YEXEC_get_list  ();
-      DEBUG_FILE   yLOG_value   ("eterms"    , rc);
-      --rce;  if (rc < 0)  {
-         DEBUG_FILE   yLOG_exit    (__FUNCTION__);
-         return rce;
-      }
-   }
-   DEBUG_FILE   yLOG_value   ("found"     , G_nrun);
+   /*> if (a_real == 'y') {                                                           <* 
+    *>    rc = YEXEC_get_list  ();                                                    <* 
+    *>    DEBUG_FILE   yLOG_value   ("eterms"    , rc);                               <* 
+    *>    --rce;  if (rc < 0)  {                                                      <* 
+    *>       DEBUG_FILE   yLOG_exit    (__FUNCTION__);                                <* 
+    *>       return rce;                                                              <* 
+    *>    }                                                                           <* 
+    *> }                                                                              <*/
+   /*> DEBUG_FILE   yLOG_value   ("found"     , G_nrun);                              <*/
    /*---(check file)---------------------*/
    rc = yENV_exists (x_file);
    DEBUG_PROG   yLOG_char    ("exists"    , rc);
@@ -217,7 +218,7 @@ EXIM_read               (char a_real)
    }
    /*---(open file)----------------------*/
    rc = yENV_open (x_file, "", 'r', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   DEBUG_PROG   yLOG_value   ("open"      , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -225,7 +226,7 @@ EXIM_read               (char a_real)
    /*---(read terminal)------------------*/
    --rce;  while (1) {
       /*---(read record)--------------------*/
-      rc = yENV_read (f, '-', '-', '-', 'y', &x_read, &x_accept, x_recd, NULL, &x_len);
+      rc = yENV_read (f, '-', 'y', '-', 'y', &x_read, &x_accept, x_recd, NULL, &x_len);
       DEBUG_PROG   yLOG_value   ("read"      , rc);
       if (rc <  0) {
          DEBUG_PROG   yLOG_note    ("trouble reading");
@@ -237,15 +238,22 @@ EXIM_read               (char a_real)
          DEBUG_PROG   yLOG_note    ("already at end-of-file");
          break;
       }
-      DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);
-      /*> yURG_msg ('-', "returned (%d) %då%sæ", rc, x_len, x_recd);;                 <*/
+      /*> DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);         <*/
+      /*---(look for hind max)-----------*/
+      if (x_recd [0] == '#') {
+         if (x_recd [1] != 'ñ')  continue;
+         sprintf (x_hint, "%-2.2s", x_recd + 16);
+         RUN_max_hint_set (x_hint);
+         continue;
+      }
       /*---(handle the record)-----------*/
+      /*> DEBUG_PROG   yLOG_note    ("calling handler");                              <*/
       rc = EXIM__handler (x_recd);
       /*---(done)------------------------*/
    }
    /*---(close file)---------------------*/
    rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   DEBUG_PROG   yLOG_value   ("close"     , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -268,6 +276,9 @@ EXIM_write               (char a_real)
    char        x_hint      [LEN_SHORT] = "";
    char        x_host      [LEN_HUND]  = "";
    char        x_heart     [LEN_HUND]  = "";
+   char       *x_title     = "inventory of current eterm run-time data";
+   char        x_labels    [LEN_HALF]  = "";
+   char        x_sizing    [LEN_HALF]  = "";
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
    DEBUG_FILE   yLOG_char    ("a_real"    , a_real);
@@ -275,30 +286,15 @@ EXIM_write               (char a_real)
    if (a_real == 'y')   strcpy (x_file, THEIA_RUNTIME);
    else                 strcpy (x_file, THEIA_URUNTIME);
    DEBUG_FILE   yLOG_info    ("x_file"    , x_file);
-   /*---(heartbeat)----------------------*/
-   gethostname (x_host, LEN_HUND);
-   yEXEC_heartbeat (getpid (), 0, NULL, NULL, x_heart);
-   /*---(open file)----------------------*/
-   rc = yENV_open (x_file, "", 'w', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   /*---(header)-------------------------*/
+   ystrlcpy (x_labels, RUN__entry ('F', -3), LEN_HALF);
+   ystrlcpy (x_sizing, RUN__entry ('F', -1), LEN_HALF);
+   rc = BASE_header (x_file, x_title, x_labels, x_sizing, RUN_max_hint_get (), &f);
+   DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(file header)--------------------*/
-   fprintf (f, "#!/usr/local/bin/theia\n");
-   fprintf (f, "\n");
-   fprintf (f, "#ö origin···´··å%sæ\n"    , P_ONELINE);
-   fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);
-   fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
-   fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);
-   fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);
-   fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());
-   fprintf (f, "#ú title····´··å%sæ\n"    , "inventory of eterm data");
-   fprintf (f, "\n");
-   fprintf (f, "#ò labels···´··å%sæ\n"    , RUN__entry ('F', -2));
-   fprintf (f, "#ù sizing···´··å%sæ\n"    , RUN__entry ('F', -1));
-   fprintf (f, "#ù hint-max·´··å%sæ\n"    , RUN__entry ('F', -1));
    /*---(read terminal)------------------*/
    for (i = 0; i < G_nrun; ++i) {
       if (G_runs [i].ru_verified != '°')  continue;
@@ -307,21 +303,19 @@ EXIM_write               (char a_real)
       fprintf (f, "%s\n", RUN__entry ('F', i));
       ++c;
    }
-   /*---(file footer)--------------------*/
-   fprintf (f, "\n");
-   fprintf (f, "#ð included·´··å%dæ\n"    , c);
-   fprintf (f, "#ÿ total····´··å%dæ\n"    , G_nrun);
-   fprintf (f, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
-   /*---(close file)---------------------*/
-   fflush (f);
-   rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   /*---(footer)-------------------------*/
+   rc = BASE_footer  (c, G_nrun, &f);
+   DEBUG_PROG   yLOG_value   ("footer"    , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(complete)-----------------------*/
    DEBUG_FILE   yLOG_exit    (__FUNCTION__);
-   /*---(complete)-----------------------*/
    return 0;
 }
+
+
+
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/

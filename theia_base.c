@@ -271,7 +271,7 @@ BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a
    --rce;  if (a_title  == NULL)  return rce;
    /*---(open report)--------------------*/
    rc = yENV_open (a_file, "", 'w', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   DEBUG_PROG   yLOG_value   ("open"      , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -292,7 +292,7 @@ BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a
    fprintf (f, "#ú title····´··å%sæ\n"    , a_title);
    if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);
    if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);
-   if (a_critical != NULL)  fprintf (f, "#ý critical·´··å%sæ\n"    , a_critical);
+   if (a_critical != NULL)  fprintf (f, "#ñ critical·´··å%sæ\n"    , a_critical);
    /*---(save-back)----------------------*/
    *b_file = f;
    /*---(complete)-----------------------*/
@@ -316,9 +316,11 @@ BASE_footer             (int a_count, int a_total, FILE **b_file)
    fprintf (f, "#ð included·´··å%dæ\n"    , a_count);
    fprintf (f, "#ÿ total····´··å%dæ\n"    , a_total);
    fprintf (f, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
+   /*---(push to disk)-------------------*/
+   fflush  (f);
    /*---(close)--------------------------*/
    rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   DEBUG_PROG   yLOG_value   ("close"     , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -329,3 +331,6 @@ BASE_footer             (int a_count, int a_total, FILE **b_file)
    return 0;
 }
 
+
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/

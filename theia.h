@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1j"
-#define     P_VERTXT    "standardized report format and updated/unit-tested back and fore versions"
+#define     P_VERNUM    "1.1k"
+#define     P_VERTXT    "fixed reporting titles to be comment styles and read to get max hint"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"

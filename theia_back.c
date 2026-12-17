@@ -406,12 +406,19 @@ BACK__entry             (int n)
    char        x_hex       [LEN_TERSE] = "";
    char        x_value     [LEN_LABEL] = "";
    /*---(defenses)-----------------------*/
-   if (n <  -2)        return "(underflow)";
+   if (n <  -3)        return "(underflow)";
    if (n >= G_nback)   return "(n/a)";
    if (n >= MAX_BACK)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)        return "ab  terse--  name----------------  hex----  -----value  Ï";
-   if (n == -1)        return "´·  ´······  ´···················  ´······  ·········-  Ï";
+   if (n <  -1) {
+      ystrlcpy (G_print, "ab  terse--  name----------------  hex----  -----value  Ï", LEN_HUND);
+      if (n == -2)  G_print [0] = G_print [1] = '#';
+      return G_print;
+   }
+   if (n == -1) {
+      ystrlcpy (G_print, "´·  ´······  ´···················  ´······  ·········-  Ï", LEN_HUND);
+      return G_print;
+   }
    /*---(back line)----------------------*/
    ystrlcpy (x_terse, yconv_pad_direct  (G_backs [n].bg_terse,  8, '‡', '.', '*'), LEN_TERSE);
    ystrlcpy (x_name , yconv_pad_direct  (G_backs [n].bg_name , 20, '‡', '.', '*'), LEN_TITLE);
@@ -436,6 +443,8 @@ BACK_report             (char a_real)
    char        x_curr      [LEN_TERSE] = "";
    char        x_save      [LEN_TERSE] = "";
    char       *x_title     = "inventory of possible eterm background shades";
+   char        x_labels    [LEN_HUND]  = "";
+   char        x_sizing    [LEN_HUND]  = "";
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(set file)-----------------------*/
@@ -444,7 +453,9 @@ BACK_report             (char a_real)
    else                strcpy (x_file, THEIA_UOUTPUT);
    DEBUG_PROG   yLOG_info    ("x_file"    , x_file);
    /*---(header)-------------------------*/
-   rc = BASE_header (x_file, x_title, BACK__entry (-2), BACK__entry (-1), NULL, &f);
+   ystrlcpy (x_labels, BACK__entry (-3), LEN_HUND);
+   ystrlcpy (x_sizing, BACK__entry (-1), LEN_HUND);
+   rc = BASE_header (x_file, x_title, x_labels, x_sizing, NULL, &f);
    DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);

@@ -78,7 +78,7 @@ CONF_read               (char a_real)
          DEBUG_PROG   yLOG_note    ("already at end-of-file");
          break;
       }
-      DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);
+      /*> DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);         <*/
       /*---(address themes)--------------*/
       if (strncmp (x_recd, "foreground ", 11) == 0) {
          DEBUG_PROG   yLOG_note    ("identified a foreground entry");
@@ -106,3 +106,5 @@ CONF_read               (char a_real)
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/

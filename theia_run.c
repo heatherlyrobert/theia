@@ -549,17 +549,20 @@ RUN__entry              (char a_type, int n)
    char        x_title     [LEN_DESC]  = "";
    char        x_terse     [LEN_DESC]  = "";
    /*---(defenses)-----------------------*/
-   if (n <  -2)        return "(underflow)";
+   if (n <  -3)        return "(underflow)";
    if (n >= G_nrun)    return "(n/a)";
    if (n >= MAX_RUN)   return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2) {
-      if (a_type == '-')  return "hn  ---------winid hex------ bg---- fg I   V epid-- --bash ---use L tty------------ pubname------------- cmdline--------------------------------- T purpose-------------   D left topp S L wide tall Z title-------------------------  Ï";
-      else                return "hn § ---------winid § hex------ § bg---- § fg § I § V § epid-- § --bash § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § ";
+   if (n <  -1) {
+      if (a_type == '-')  ystrlcpy (G_print, "hn  ---------winid hex------ bg---- fg I   V epid-- --bash ---use L tty------------ pubname------------- cmdline--------------------------------- T purpose-------------   D left topp S L wide tall Z title-------------------------  Ï", LEN_HALF);
+      else                ystrlcpy (G_print, "hn § ---------winid § hex------ § bg---- § fg § I § V § epid-- § --bash § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § ", LEN_HALF);
+      if (n == -2)  G_print [0] = G_print [1] = '#';
+      return G_print;
    }
    if (n == -1) {
-      if (a_type == '-')  return "´·  ·············- ´········ ´····· ´· ´   ´ ·····- ·····- ·····- ´ ´·············· ´··················· ´······································· ´ ´···················   ´ ···- ···- ´ ´ ···- ···- ´ ´·····························  Ï";
-      else                return "´· § ·············- § ´········ § ´····· § ´· § ´ § ´ § ·····- § ·····- § ·····- § ´ § ´·············· § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § ";
+      if (a_type == '-')  ystrlcpy (G_print, "´·  ·············- ´········ ´····· ´· ´   ´ ·····- ·····- ·····- ´ ´·············· ´··················· ´······································· ´ ´···················   ´ ···- ···- ´ ´ ···- ···- ´ ´·····························  Ï", LEN_HALF);
+      else                ystrlcpy (G_print, "´· § ·············- § ´········ § ´····· § ´· § ´ § ´ § ·····- § ·····- § ·····- § ´ § ´·············· § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § ", LEN_HALF);
+      return G_print;
    }
    /*---(theia master)-------------------*/
    ystrlcpy (x_hint , yconv_pad_direct  (G_runs  [n].ru_hint   ,  2, '‡', '.', '*'), LEN_TERSE);
@@ -605,30 +608,5 @@ char*  RUN_entry    (int n)  { return RUN__entry ('-',  n); }
 
 
 
-/*====================------------------------------------====================*/
-/*===----                      unit test accessor                      ----===*/
-/*====================------------------------------------====================*/
-static void      o___UNITTEST________________o (void) {;}
-
-/*> char*            /+--> unit test accessor ------------------------------+/                                                                                                                                                                                                         <* 
- *> RUN__unit               (char *a_question, int n)                                                                                                                                                                                                                                  <* 
- *> {                                                                                                                                                                                                                                                                                  <* 
- *>    /+---(locals)-----------+-----------+-+/                                                                                                                                                                                                                                        <* 
- *>    int         c           =    0;                                                                                                                                                                                                                                                 <* 
- *>    char        t           [LEN_LABEL] = "";                                                                                                                                                                                                                                       <* 
- *>    /+---(prepare)------------------------+/                                                                                                                                                                                                                                        <* 
- *>    ystrlcpy  (unit_answer, "RUN              : question not understood", LEN_HUND);                                                                                                                                                                                                <* 
- *>    /+---(crontab name)-------------------+/                                                                                                                                                                                                                                        <* 
- *>    if      (strcmp (a_question, "count"   )        == 0) {                                                                                                                                                                                                                         <* 
- *>       snprintf (unit_answer, LEN_HUND, "RUN count        : %d", G_nrun);                                                                                                                                                                                                           <* 
- *>    }                                                                                                                                                                                                                                                                               <* 
- *>    else if (strcmp (a_question, "entry"   )        == 0) {                                                                                                                                                                                                                         <* 
- *>       /+> if (G_runs [n].ru_stack >= 0)  sprintf (t, "%2d", G_runs [n].ru_stack);     <*                                                                                                                                                                                           <* 
- *>        *> else                          strcpy  (t, " ·");                            <+/                                                                                                                                                                                          <* 
- *>       snprintf (unit_answer, LEN_HUND, "RUN entry   (%2d) : %-6d  %-2.2s  %-6.6s  %-2.2s  %-9.9s  %-2.2s  %-12.12s  %ld", n, G_runs [n].ru_eterm, G_runs [n].ru_hint, G_runs [n].ru_back, G_runs [n].ru_fore, G_runs [n].ru_hex, t, G_runs [n].ru_purpose, G_runs [n].ru_winid);   <* 
- *>    }                                                                                                                                                                                                                                                                               <* 
- *>    /+---(complete)-----------------------+/                                                                                                                                                                                                                                        <* 
- *>    return unit_answer;                                                                                                                                                                                                                                                             <* 
- *> }                                                                                                                                                                                                                                                                                  <*/
-
-
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    en-code    ]]============================*/
