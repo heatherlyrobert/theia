@@ -37,42 +37,6 @@
 
 
 char
-BASE_singular           (void)
-{
-   /*---(locals)-------------------------*/
-   char        rce         =  -10;
-   int         x_running   =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter    (__FUNCTION__);
-   /*---(check uid)----------------------*/
-   --rce;  if (getuid () != 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check for normal version)-------*/
-   x_running = yEXEC_find ("theia", NULL);
-   DEBUG_PROG   yLOG_value   ("x_running" , x_running);
-   --rce;  if (x_running > 1) {
-      printf ("already running in normal mode\n");
-      DEBUG_PROG   yLOG_note    ("already running in normal mode");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check for debug version)--------*/
-   x_running = yEXEC_find ("theia_debug", NULL);
-   DEBUG_PROG   yLOG_value   ("x_running" , x_running);
-   --rce;  if (x_running > 1) {
-      printf ("already running in debug mode\n");
-      DEBUG_PROG   yLOG_note    ("already running in debug mode");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit     (__FUNCTION__);
-   return 0;
-}
-
-char
 BASE_term_type          (void)
 {
    /*---(locals)-------------------------*/
@@ -249,7 +213,7 @@ BASE_eterm_identify     (char a_real)
     *> }                                                                                         <*/
    /*---(save colors)--------------------*/
    ystrlcpy (MY.my_back, x_back, LEN_SHORT);
-   ystrlcpy (MY.my_fore, "95"  , LEN_TERSE);
+   ystrlcpy (MY.my_fore, "95"  , LEN_SHORT);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

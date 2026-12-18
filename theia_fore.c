@@ -75,6 +75,50 @@ FORE__purge             (void)
 char FORE_init   (void)  {  return FORE__purge ();  }
 char FORE_wrap   (void)  {  return FORE__purge ();  }
 
+char
+FORE_arg_check          (char a_arg  [LEN_HUND])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_len       =    0;
+   char        x_1st       =  '-';
+   char        x_2nd       =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_PROG   yLOG_point   ("a_arg"      , a_arg);
+   --rce;  if (a_arg  == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_info    ("a_arg"      , a_arg);
+   x_len = strlen (a_arg);
+   DEBUG_PROG   yLOG_value   ("x_len"      , x_len);
+   if (x_len != 2) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(check details)------------------*/
+   x_1st = a_arg [0];
+   DEBUG_PROG   yLOG_char    ("x_1st"      , x_1st);
+   if (strchr (YSTR_HEX, x_1st) == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   x_2nd = a_arg [1];
+   DEBUG_PROG   yLOG_char    ("x_2nd"      , x_2nd);
+   if (strchr (YSTR_HEX, x_2nd) == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(save-back)----------------------*/
+   ystrlcpy (MY.my_fore, a_arg, LEN_SHORT);
+   /*---(complete)-----------------------*/
+   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
+   return 1;
+}
+
 
 
 /*====================------------------------------------====================*/

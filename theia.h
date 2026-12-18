@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1k"
-#define     P_VERTXT    "fixed reporting titles to be comment styles and read to get max hint"
+#define     P_VERNUM    "1.1l"
+#define     P_VERTXT    "added arg_check to BACK/FORE and setting to program (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -316,39 +316,18 @@ extern int    G_crun;
 typedef    struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(arguments)------------*/
-   /*> char        my_identify;                                                       <*/
    int         my_winid;
    int         my_eterm;
-   char        my_back     [LEN_SHORT];
-   char        my_fore     [LEN_SHORT];
    char        my_action;
    char        my_report;
-   /*> char        my_here;                                                           <*/
-   /*> char        my_shortcut    [LEN_LABEL];                                        <*/
-   /*> float       my_scale;                                                          <*/
-   /*> char        my_ygrid;                                                          <*/
-   /*> char        my_xgrid;                                                          <*/
-   /*> char        my_range;                                                          <*/
-   /*> char        my_list;                                                           <*/
-   /*> char        my_extra;                                                          <*/
-   /*---(files)----------------*/
-   /*> int         my_custom;                                                         <*/
-   /*> int         my_theme;                                                          <*/
-   /*> char        my_desk;                                                           <*/
-   /*> long        my_winid;                                                          <*/
+   char        my_back     [LEN_SHORT];
+   char        my_fore     [LEN_SHORT];
    /*---(files)----------------*/
 };
 extern tACCESSOR MY;
 
 extern char  unit_answer     [LEN_RECD];
 extern char  G_print         [LEN_RECD];
-
-/*> char       *ySTR_trim          (char *a_source, char a_mode);                     <* 
- *> #define     ySTR_HEAD      'h'                                                    <* 
- *> #define     ySTR_TAIL      't'                                                    <* 
- *> #define     ySTR_BOTH      'b'                                                    <* 
- *> #define     ySTR_EVERY     'e'                                                    <* 
- *> #define     ySTR_COMPRESS  'c'                                                    <*/
 
 
 /*---(support)--------------*/
@@ -377,7 +356,6 @@ char        CONF_read               (char a_real);
 
 /*===[[ theia_base.c ]]=============(14)======================================*/
 /*········´ ´············start-up·´ ´·········································*/
-char        BASE_singular           (void);
 char        BASE_term_type          (void);
 char        BASE_eterm_identify     (char a_real);
 /*········´ ´··············output·´ ´·········································*/
@@ -391,6 +369,7 @@ char        BASE_footer             (int a_count, int a_total, FILE **b_file);
 char        BACK__purge             (void);
 char        BACK_init               (void);
 char        BACK_wrap               (void);
+char        BACK_arg_check          (char a_arg  [LEN_HUND]);
 /*········´ ´··············search·´ ´·········································*/
 short       BACK_count              (void);
 short       BACK__search            (char a_type, char a_abbr [LEN_SHORT], char a_dir, char a_terse [LEN_TERSE], char r_abbr [LEN_SHORT], char r_terse [LEN_TERSE], char r_name [LEN_LABEL], char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
@@ -416,6 +395,7 @@ char        BACK_report             (char a_real);
 char        FORE__purge             (void);
 char        FORE_init               (void);
 char        FORE_wrap               (void);
+char        FORE_arg_check          (char a_arg  [LEN_HUND]);
 /*········´ ´··············search·´ ´·········································*/
 short       FORE_count              (void);
 short       FORE__search            (char a_abbr [LEN_SHORT], char a_dir, char a_code, char r_abbr [LEN_SHORT], char r_name [LEN_LABEL], char *r_style, char r_hex [LEN_TERSE], int *r_value, char d_entry [LEN_HUND]);
@@ -427,7 +407,6 @@ char*       FORE_by_cursor_direct   (char a_dir);
 char        FORE_handler            (char a_recd [LEN_RECD]);
 /*········´ ´·············setting·´ ´·········································*/
 char        FORE_set                (char a_abbr [LEN_SHORT]);
-char        FORE_check              (char r_abbr [LEN_SHORT]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       FORE__entry             (int n);
 char        FORE_report             (char a_real);
