@@ -242,10 +242,10 @@ BASE_eterm_identify     (char a_real)
    DEBUG_PROG   yLOG_value   ("add"       , rc);
    rc = RUN_add_yexec  (x_eterm, x_winid, "", 0, 0, 0, "", "", '´', NULL);
    DEBUG_PROG   yLOG_value   ("yexec"     , rc);
-   rc = RUN_add_colors  ('y', x_eterm, x_terse, "97");
+   rc = RUN_add_colors  ('y', x_eterm, x_terse, "98");
    /*---(save colors)--------------------*/
    ystrlcpy (MY.my_rback, x_back, LEN_SHORT);
-   ystrlcpy (MY.my_rfore, "97"  , LEN_SHORT);
+   ystrlcpy (MY.my_rfore, "98"  , LEN_SHORT);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

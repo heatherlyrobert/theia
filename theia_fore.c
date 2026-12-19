@@ -403,8 +403,8 @@ FORE_set           (char a_abbr [LEN_SHORT])
       /*> printf ("%2d color %d to å%06xæ\n", i, x, G_fores [n].fg_value [i]);           <*/
    }
    /*---(set default)--------------------*/
-   printf ("\e]10;#cccccc\a");
-   printf ("\e]11;#000000\a");
+   printf ("\e]10;#cccccc\a"); /* same as "theia --white+" */
+   printf ("\e]11;#000000\a"); /* same as "theia --black"  */
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

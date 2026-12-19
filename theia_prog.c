@@ -219,7 +219,8 @@ PROG__args              (int a_argc, char *a_argv [])
       if      (strcmp (a, "--identify") == 0)    MY.my_action  = ACT_IDENTIFY;
       else if (strcmp (a, "--close"   ) == 0)    MY.my_action  = ACT_CLOSE;
       else if (strcmp (a, "--spin"    ) == 0)    MY.my_action  = ACT_SPIN;
-      /*> else if (strcmp (a, "--close"   ) == 0)    MY.my_identify = 'x';            <*/
+      else if (strcmp (a, "--update"  ) == 0)    MY.my_action  = ACT_UPDATE;
+      else if (strcmp (a, "--reset"   ) == 0)    MY.my_action  = ACT_RESET;
       /*> else if (strcmp (a, "-w"        ) == 0)    MY.my_report   = 'w';               <*/
       /*> else if (strcmp (a, "--wide"    ) == 0)    MY.my_report = 'w';                 <* 
        *> else if (strcmp (a, "-e"        ) == 0)    MY.my_report = 'e';                 <* 
@@ -436,13 +437,10 @@ PROG__actions           (char a_action)
    case ACT_CLOSE    : /*······ win closes ······*/
       /* alias of "exit" calls "ySHELL_exit" which calls "theia --close" */
       break;
-   case 'u' : /*····· pure update ······*/
+   case ACT_UPDATE   : /*····· pure update ······*/
+      /* happens automatically just by passing though */
       break;
-   case 'z' : /*···· update sizing ·····*/
-      break;
-   case 'm' : /*··· update locations ···*/
-      break;
-   case 'r' : /*····· reset hints ······*/
+   case ACT_RESET    : /*····· reset hints ······*/
       break;
    case ACT_SPIN     : /*····· spin colors ······*/
       rc = BASE_spin ();

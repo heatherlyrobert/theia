@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1n"
-#define     P_VERTXT    "--spin option works again, demonstrating background colors"
+#define     P_VERNUM    "1.1o"
+#define     P_VERTXT    "added my /etc/theia.conf to the repository"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -315,6 +315,8 @@ extern int    G_crun;
 #define     ACT_IDENTIFY    'i'
 #define     ACT_CLOSE       'x'
 #define     ACT_SPIN        's'
+#define     ACT_UPDATE      'u'
+#define     ACT_RESET       'r'
 
 #define     ACT_GOTO        'G'
 #define     ACT_BRING       'B'
