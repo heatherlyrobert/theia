@@ -80,8 +80,6 @@ BASE_arg_check          (char a_arg  [LEN_HUND])
    return 1;
 }
 
-
-
 char
 BASE_term_type          (void)
 {
@@ -327,6 +325,36 @@ BASE_footer             (int a_count, int a_total, FILE **b_file)
    *b_file = f;
    /*---(complete)-----------------------*/
    return 0;
+}
+
+char
+BASE_spin               (void)
+{
+   /*---(locals)-----------+-----------+-*/
+   char        rc          =    0;
+   char        x_orig      [LEN_TERSE] = "";
+   char        x_abbr      [LEN_SHORT] = "";
+   char        x_entry     [LEN_HUND]  = "";
+   int         l           =    0;
+   char        c           =    0;
+   /*---(save original)------------------*/
+   rc = RUN_by_eterm (MY.my_eterm, NULL, x_orig, NULL, NULL);
+   /*---(walk colors)--------------------*/
+   rc = BACK_by_cursor ('[', x_abbr, NULL, NULL, NULL, NULL, x_entry);
+   while (rc >= 0) {
+      rc = BACK_set (x_abbr, NULL);
+      l = strlen (x_abbr);
+      if (l == 1) {
+         ++c;
+         printf ("%s\n", x_entry);
+         usleep (1000000);
+      }
+      rc = BACK_by_cursor ('>', x_abbr, NULL, NULL, NULL, NULL, x_entry);
+   }
+   /*---(set back to original)-----------*/
+   rc = BACK_set (NULL, x_orig);
+   /*---(complete)-----------------------*/
+   return c;
 }
 
 

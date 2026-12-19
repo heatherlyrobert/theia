@@ -215,9 +215,10 @@ PROG__args              (int a_argc, char *a_argv [])
       /*---(hint)------------------------*/
       rc = BASE_arg_check (a);
       if (rc == 1)  continue;
-      /*---(reporting)-------------------*/
-      if      (strcmp (a, "--identify") == 0)     MY.my_action = ACT_IDENTIFY;
-      if      (strcmp (a, "--close"   ) == 0)     MY.my_action = ACT_CLOSE;
+      /*---(actions)---------------------*/
+      if      (strcmp (a, "--identify") == 0)    MY.my_action  = ACT_IDENTIFY;
+      else if (strcmp (a, "--close"   ) == 0)    MY.my_action  = ACT_CLOSE;
+      else if (strcmp (a, "--spin"    ) == 0)    MY.my_action  = ACT_SPIN;
       /*> else if (strcmp (a, "--close"   ) == 0)    MY.my_identify = 'x';            <*/
       /*> else if (strcmp (a, "-w"        ) == 0)    MY.my_report   = 'w';               <*/
       /*> else if (strcmp (a, "--wide"    ) == 0)    MY.my_report = 'w';                 <* 
@@ -235,11 +236,11 @@ PROG__args              (int a_argc, char *a_argv [])
        *> else if (strcmp (a, "--fullsome") == 0)    MY.my_report = 'f';                 <* 
        *> else if (strcmp (a, "-q"        ) == 0)    MY.my_report = '!';                 <*/
       /*> else if (strcmp (a, "--update"  ) == 0)    MY.my_here   = 'u';              <*/
+      /*---(reporting)-------------------*/
       else if (strcmp (a, "--quarter" ) == 0)    MY.my_report  = 'q';
       else if (strcmp (a, "--backs"   ) == 0)    MY.my_report  = 'b';
       else if (strcmp (a, "--fores"   ) == 0)    MY.my_report  = 'f';
       else if (strcmp (a, "--runs"    ) == 0)    MY.my_report  = 'r';
-      /*> else if (strcmp (a, "--spin"    ) == 0)    MY.my_rback = '*';               <*/
       else if (strcmp (a, "--export"  ) == 0)    MY.my_report  = 'x';
       else if (strcmp (a, "--runtime" ) == 0)    MY.my_runtime = 'y';
       /*---(transparency)----------------*/
@@ -442,6 +443,9 @@ PROG__actions           (char a_action)
    case 'm' : /*··· update locations ···*/
       break;
    case 'r' : /*····· reset hints ······*/
+      break;
+   case ACT_SPIN     : /*····· spin colors ······*/
+      rc = BASE_spin ();
       break;
    case ACT_GOTO     : /*····· goto window ······*/
       rc = RUN_by_hint   (MY.my_rhint, &x_winid, NULL, NULL, NULL, NULL);
