@@ -102,7 +102,7 @@ FORE_arg_check          (char a_arg  [LEN_HUND])
    /*---(check details)------------------*/
    x_1st = a_arg [0];
    DEBUG_PROG   yLOG_char    ("x_1st"      , x_1st);
-   if (strchr (YSTR_HEX, x_1st) == NULL) {
+   if (strchr (YSTR_NUMBER, x_1st) == NULL) {
       DEBUG_CONF   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -113,7 +113,7 @@ FORE_arg_check          (char a_arg  [LEN_HUND])
       return 0;
    }
    /*---(save-back)----------------------*/
-   ystrlcpy (MY.my_fore, a_arg, LEN_SHORT);
+   ystrlcpy (MY.my_rfore, a_arg, LEN_SHORT);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 1;
@@ -402,6 +402,9 @@ FORE_set           (char a_abbr [LEN_SHORT])
       printf ("\e]P%1x%06x", x, G_fores [n].fg_value [i]);
       /*> printf ("%2d color %d to å%06xæ\n", i, x, G_fores [n].fg_value [i]);           <*/
    }
+   /*---(set default)--------------------*/
+   printf ("\e]10;#cccccc\a");
+   printf ("\e]11;#000000\a");
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

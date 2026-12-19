@@ -129,7 +129,7 @@ BACK_arg_check          (char a_arg  [LEN_HUND])
       return 0;
    }
    /*---(save-back)----------------------*/
-   ystrlcpy (MY.my_back, a_arg, LEN_SHORT);
+   ystrlcpy (MY.my_rback, a_arg, LEN_SHORT);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 1;

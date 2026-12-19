@@ -35,23 +35,18 @@
 /*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
+
+/*====================------------------------------------====================*/
+/*===----                     gather eterm pids                        ----===*/
+/*====================------------------------------------====================*/
+static void      o___GATHER__________________o (void) {;}
+
 char
 YEXEC__get_list         (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   long        x_winid     =    0;
-   char        x_tty       [LEN_LABEL] = "";
-   char        x_lvl       =    0;
-   int         x_use       =    0;
-   char        x_pubname   [LEN_TITLE] = "";
-   char        x_cmdline   [LEN_RECD]  = "";
-   int         x_bash      =    0;
-   char        x_type      =  '-';
-   char        x_purpose   [LEN_LABEL] = "";
-   char        x_theia_bg  [LEN_TERSE] = "";
-   char        x_theia_fg  [LEN_SHORT] = "";
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
@@ -67,46 +62,10 @@ YEXEC__get_list         (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
       DEBUG_CONF   yLOG_exit    (__FUNCTION__);
       return 0;
    }
-   /*---(get current use)----------------*/
-   rc = yEXEC_find_eterm_use (a_rpid, &x_lvl, &x_use, x_pubname, x_cmdline, &x_bash);
-   DEBUG_CONF   yLOG_value   ("use"       , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_CONF   yLOG_value   ("x_lvl"     , x_lvl);
-   DEBUG_CONF   yLOG_value   ("x_use"     , x_use);
-   DEBUG_CONF   yLOG_info    ("x_pubname" , x_pubname);
-   DEBUG_CONF   yLOG_info    ("x_cmdline" , x_cmdline);
-   DEBUG_CONF   yLOG_value   ("x_bash"    , x_bash);
-   /*---(classify)-----------------------*/
-   rc = YEXEC__classify (x_pubname, x_cmdline, &x_type, x_purpose);
-   DEBUG_CONF   yLOG_value   ("classify"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_CONF   yLOG_char    ("x_type"    , x_type);
-   DEBUG_CONF   yLOG_info    ("x_purpose" , x_purpose);
-   /*---(get supporting data)------------*/
-   rc = yEXEC_proc_data (x_use, NULL, NULL, &x_winid, x_tty, x_theia_bg, x_theia_fg, NULL, NULL);
-   DEBUG_CONF   yLOG_value   ("data"      , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_CONF   yLOG_value   ("x_winid"   , x_winid);
-   DEBUG_CONF   yLOG_info    ("x_tty"     , x_tty);
-   /*---(save data to run)---------------*/
-   rc = RUN_add_yexec (a_rpid, x_winid, x_tty, x_bash, x_lvl, x_use, x_pubname, x_cmdline, x_type, x_purpose);
-   DEBUG_CONF   yLOG_value   ("save"      , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(save color data)----------------*/
-   rc = RUN_add_colors ('-', a_rpid, x_theia_bg, x_theia_fg);
-   DEBUG_CONF   yLOG_value   ("colors"    , rc);
+   /*---(add an eterm)-------------------*/
+   DEBUG_CONF   yLOG_value   ("a_rpid"    , a_rpid);
+   rc = RUN_add_eterm (a_rpid);
+   DEBUG_CONF   yLOG_value   ("add"       , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -116,9 +75,8 @@ YEXEC__get_list         (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    return 1;
 }
 
-
 char
-YEXEC_get_list         (void)
+YEXEC_get_eterms       (void)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -136,6 +94,13 @@ YEXEC_get_list         (void)
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
    return 0;
 }
+
+
+
+/*====================------------------------------------====================*/
+/*===----                   inventory eterm details                    ----===*/
+/*====================------------------------------------====================*/
+static void      o___DETAIL__________________o (void) {;}
 
 char
 YEXEC__classify         (char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char *r_type, char r_purpose [LEN_LABEL])
@@ -256,7 +221,7 @@ YEXEC__classify         (char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], 
 }
 
 char
-YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid)
+YEXEC__detail           (int a_eterm)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -274,38 +239,20 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    char        x_theia_fg  [LEN_SHORT] = "";
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_CONF   yLOG_point   ("a_pubname" , a_pubname);
-   --rce;  if (a_pubname == NULL) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_CONF   yLOG_info    ("a_pubname" , a_pubname);
-   /*---(filter)-------------------------*/
-   if (strcmp (a_pubname, "Eterm") != 0) {
-      DEBUG_CONF   yLOG_note    ("not an eterm");
-      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
-      return 0;
-   }
    /*---(get current use)----------------*/
-   rc = yEXEC_find_eterm_use (a_rpid, &x_lvl, &x_use, x_pubname, x_cmdline, &x_bash);
+   DEBUG_CONF   yLOG_value   ("a_eterm"   , a_eterm);
+   rc = yEXEC_find_eterm_use (a_eterm, &x_lvl, &x_use, x_pubname, x_cmdline, &x_bash);
    DEBUG_CONF   yLOG_value   ("use"       , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_CONF   yLOG_value   ("x_lvl"     , x_lvl);
    DEBUG_CONF   yLOG_value   ("x_use"     , x_use);
    DEBUG_CONF   yLOG_info    ("x_pubname" , x_pubname);
    DEBUG_CONF   yLOG_info    ("x_cmdline" , x_cmdline);
    DEBUG_CONF   yLOG_value   ("x_bash"    , x_bash);
    /*---(classify)-----------------------*/
    rc = YEXEC__classify (x_pubname, x_cmdline, &x_type, x_purpose);
-   DEBUG_CONF   yLOG_value   ("classify"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
    DEBUG_CONF   yLOG_char    ("x_type"    , x_type);
    DEBUG_CONF   yLOG_info    ("x_purpose" , x_purpose);
    /*---(get supporting data)------------*/
@@ -318,14 +265,14 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    DEBUG_CONF   yLOG_value   ("x_winid"   , x_winid);
    DEBUG_CONF   yLOG_info    ("x_tty"     , x_tty);
    /*---(save data to run)---------------*/
-   rc = RUN_add_yexec (a_rpid, x_winid, x_tty, x_bash, x_lvl, x_use, x_pubname, x_cmdline, x_type, x_purpose);
+   rc = RUN_add_yexec (a_eterm, x_winid, x_tty, x_bash, x_lvl, x_use, x_pubname, x_cmdline, x_type, x_purpose);
    DEBUG_CONF   yLOG_value   ("save"      , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(save color data)----------------*/
-   rc = RUN_add_colors ('-', a_rpid, x_theia_bg, x_theia_fg);
+   rc = RUN_add_colors ('-', a_eterm, x_theia_bg, x_theia_fg);
    DEBUG_CONF   yLOG_value   ("colors"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
@@ -336,26 +283,33 @@ YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline 
    return 1;
 }
 
-
-
 char
 YEXEC_detail_out        (void)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   int         c           =    0;
+   int         x_eterm     =    0;
    /*---(header)-------------------------*/
    DEBUG_CONF   yLOG_enter   (__FUNCTION__);
-   /*---(call inventory)-----------------*/
-   rc = yEXEC_data_filter (0, "Eterm", 0, YEXEC__inventory);
-   DEBUG_CONF   yLOG_value   ("filter"    , rc);
-   --rce;  if (rc <  0) {
-      DEBUG_CONF   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+   /*---(find first)---------------------*/
+   rc = RUN_by_cursor  ('[', NULL, NULL, NULL, &x_eterm, NULL);
+   /*---(iterate rest)-------------------*/
+   --rce;  while (rc >= 0) {
+      DEBUG_CONF   yLOG_value   ("x_eterm"   , x_eterm);
+      ++c;
+      /*---(gather data)-----------------*/
+      rc = YEXEC__detail (x_eterm);
+      DEBUG_CONF   yLOG_value   ("detail"    , rc);
+      /*---(get next)--------------------*/
+      rc = RUN_by_cursor  ('>', NULL, NULL, NULL, &x_eterm, NULL);
+      /*---(done)------------------------*/
    }
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
-   return 0;
+   return c;
 }
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

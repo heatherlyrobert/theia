@@ -35,6 +35,52 @@
 /*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
+char
+BASE_arg_check          (char a_arg  [LEN_HUND])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_len       =    0;
+   char        x_1st       =  '-';
+   char        x_2nd       =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_PROG   yLOG_point   ("a_arg"      , a_arg);
+   --rce;  if (a_arg  == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_info    ("a_arg"      , a_arg);
+   x_len = strlen (a_arg);
+   DEBUG_PROG   yLOG_value   ("x_len"      , x_len);
+   if (x_len != 2) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(check details)------------------*/
+   x_1st = a_arg [0];
+   DEBUG_PROG   yLOG_char    ("x_1st"      , x_1st);
+   if (strchr (YSTR_LOWER, x_1st) == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   x_2nd = a_arg [1];
+   DEBUG_PROG   yLOG_char    ("x_2nd"      , x_2nd);
+   if (strchr (YSTR_LOWER, x_2nd) == NULL) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(save-back)----------------------*/
+   ystrlcpy (MY.my_rhint, a_arg, LEN_SHORT);
+   if (MY.my_action == '·')  MY.my_action = ACT_GOTO;
+   /*---(complete)-----------------------*/
+   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
+   return 1;
+}
+
+
 
 char
 BASE_term_type          (void)
@@ -79,15 +125,20 @@ BASE_eterm_identify     (char a_real)
    FILE       *f           = NULL;
    char        x_recd      [LEN_RECD]  = "";
    int         x_len       =    0;
+   int         x_pid       =    0;
+   int         x_eterm     =    0;
+   long        x_winid     =    0;
    char        x_hex       [LEN_LABEL] = "";
    char        t           [LEN_TERSE] = "";
    int         x_wide      =    0;
    char        x_back      [LEN_SHORT] = "";
+   char        x_terse     [LEN_TERSE] = "";
    double      v           =  0.0;
    char        x_entry     [LEN_HUND]  = "";
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(notice)-------------------------*/
+   yURG_msg_live ();
    yURG_msg ('>', "theia --identify");
    /*---(set file)-----------------------*/
    DEBUG_PROG   yLOG_char    ("a_real"    , a_real);
@@ -118,7 +169,7 @@ BASE_eterm_identify     (char a_real)
    }
    /*---(open file)----------------------*/
    rc = yENV_open (x_file, "", 'r', &f);
-   DEBUG_PROG   yLOG_info    ("open"      , rc);
+   DEBUG_PROG   yLOG_value   ("open"      , rc);
    --rce;  if (rc < 0 || f == NULL) {
       yURG_err (YURG_FATAL, "wmctrl query could not be openned");
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
@@ -145,7 +196,7 @@ BASE_eterm_identify     (char a_real)
    yURG_msg ('-', "returned (%d) %då%sæ", rc, x_len, x_recd);;
    /*---(close)--------------------------*/
    rc = yENV_close (&f);
-   DEBUG_PROG   yLOG_info    ("close"     , rc);
+   DEBUG_PROG   yLOG_value   ("close"     , rc);
    --rce;  if (rc < 0 || f != NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -154,7 +205,8 @@ BASE_eterm_identify     (char a_real)
    sprintf (x_hex, "%-10.10s", x_recd);
    yURG_msg ('-', "hex    å%sæ", x_hex);
    yconv_2hex (x_hex, NULL, &v);
-   yURG_msg ('-', "winid  å%dæ", (int) v);
+   x_winid = (int) v;
+   yURG_msg ('-', "winid  å%dæ", x_winid);
    /*---(parse window width)-------------*/
    sprintf (t, "%-4.4s", x_recd + 24);
    x_wide = atoi (t);
@@ -165,7 +217,7 @@ BASE_eterm_identify     (char a_real)
    }
    /*---(back)---------------------------*/
    sprintf (x_back, "%c", (x_wide - 592) / 6 + 'a');
-   rc = BACK_by_abbr (x_back, NULL, NULL, NULL, NULL, x_entry);
+   rc = BACK_by_abbr (x_back, x_terse, NULL, NULL, NULL, x_entry);
    yURG_msg ('-', "back   å%sæ", x_entry);
    /*---(move window into place)---------*/
    sprintf (x_cmd, "wmctrl -i -r %s -e 0,150,100,529,383 > /dev/null  2>&1", x_hex);
@@ -177,50 +229,32 @@ BASE_eterm_identify     (char a_real)
       DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
       return rce;
    }
-   /*---(apply configuration)------------*/
-   rc = BACK_set  (x_back, NULL);
-   DEBUG_PROG   yLOG_value   ("back"      , rc);
-   rc = FORE_set  ("95");
-   DEBUG_PROG   yLOG_value   ("fore"      , rc);
    /*---(done)---------------------------*/
    yURG_msg ('-', "complete");
    yURG_msg (' ', "");
-   /*> if (l > 0) {                                                                              <* 
-    *>    if (strcmp (MY.my_back, "z") == 0) {                                               <* 
-    *>       rc = EXIM_read  ('y');                                                                   <* 
-    *>       printf ("read %d\n", rc);                                                           <* 
-    *>       DEBUG_PROG   yLOG_value   ("read"      , rc);                                       <* 
-    *>       n  = RUN_by_sticky (x_hex);                                                         <* 
-    *>       printf ("sticky %d\n", n);                                                          <* 
-    *>       DEBUG_PROG   yLOG_value   ("n"         , n);                                        <* 
-    *>       if (n >= 0) {                                                                       <* 
-    *>          DEBUG_PROG   yLOG_note    ("already exists");                                    <* 
-    *>          DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                        <* 
-    *>          return 1;                                                                        <* 
-    *>       }                                                                                   <* 
-    *>       RUN_reinit ();                                                                      <* 
-    *>       strcpy (MY.my_back, "k");                                                       <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -e 0,350,720,709,30  2>&1 > /dev/null", x_hex);   <* 
-    *>       system (x_recd);                                                                    <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -b add,sticky        2>&1 > /dev/null", x_hex);   <* 
-    *>       system (x_recd);                                                                    <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -b add,above         2>&1 > /dev/null", x_hex);   <* 
-    *>       printf ("system window\n");                                                         <* 
-    *>    } else {                                                                               <* 
-    *>       sprintf (x_recd, "wmctrl -i -r %s -e 0,150,100,529,383 2>&1 > /dev/null", x_hex);   <* 
-    *>    }                                                                                      <* 
-    *>    system (x_recd);                                                                       <* 
-    *> }                                                                                         <*/
+   /*---(shut down noise)----------------*/
+   yURG_msg_mute ();
+   /*---(save-off)-----------------------*/
+   x_pid   = getpid ();
+   DEBUG_PROG   yLOG_value   ("x_pid"     , x_pid);
+   rc = yEXEC_find_my_eterm (x_pid, &x_eterm);
+   DEBUG_PROG   yLOG_value   ("find eterm", rc);
+   DEBUG_PROG   yLOG_value   ("x_eterm"   , x_eterm);
+   rc = RUN_add_eterm (x_eterm);
+   DEBUG_PROG   yLOG_value   ("add"       , rc);
+   rc = RUN_add_yexec  (x_eterm, x_winid, "", 0, 0, 0, "", "", '´', NULL);
+   DEBUG_PROG   yLOG_value   ("yexec"     , rc);
+   rc = RUN_add_colors  ('y', x_eterm, x_terse, "97");
    /*---(save colors)--------------------*/
-   ystrlcpy (MY.my_back, x_back, LEN_SHORT);
-   ystrlcpy (MY.my_fore, "95"  , LEN_SHORT);
+   ystrlcpy (MY.my_rback, x_back, LEN_SHORT);
+   ystrlcpy (MY.my_rfore, "97"  , LEN_SHORT);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
 char
-BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_critical [LEN_LABEL], FILE **b_file)
+BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_context [LEN_LABEL], FILE **b_file)
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -256,7 +290,7 @@ BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a
    fprintf (f, "#ú title····´··å%sæ\n"    , a_title);
    if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);
    if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);
-   if (a_critical != NULL)  fprintf (f, "#ñ critical·´··å%sæ\n"    , a_critical);
+   if (a_context  != NULL)  fprintf (f, "#ñ context··´··å%sæ\n"    , a_context);
    /*---(save-back)----------------------*/
    *b_file = f;
    /*---(complete)-----------------------*/

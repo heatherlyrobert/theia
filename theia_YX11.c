@@ -37,7 +37,7 @@
 
 
 char
-YX11_gather             (void)
+YX11_gather_visual      (void)
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -69,3 +69,7 @@ YX11_gather             (void)
    DEBUG_FILE   yLOG_exit    (__FUNCTION__);
    return 0;
 }
+
+
+
+static void      o___END_OF_CODE_____________o (void) {;}

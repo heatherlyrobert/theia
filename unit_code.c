@@ -115,9 +115,8 @@ PROG_pseudo_string      (char a_type, char a_string [LEN_FULL])
    }
    /*---(complete)-----------------------*/
    DEBUG_PROG  yLOG_exit  (__FUNCTION__);
-   return 1;
+   return rc;
 }
-
 
 
 
@@ -207,3 +206,4 @@ RUN__unit_force         (int a_eterm, char a_hex [LEN_TERSE], char a_back [LEN_T
    return 0;
 }
 
+static void      o___END_OF_CODE_____________o (void) {;}

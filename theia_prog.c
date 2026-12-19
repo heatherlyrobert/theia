@@ -143,6 +143,11 @@ PROG__init              (int a_argc, char *a_argv [])
    int         j           =    0;
    /*---(header)-------------------------*/
    DEBUG_PROG   yLOG_enter    (__FUNCTION__);
+   /*---(log start time)-----------------*/
+   rc = yENV_mbeg ();
+   DEBUG_PROG   yLOG_value    ("begin"     , rc);
+   /*---(mute)---------------------------*/
+   yURG_all_mute ();
    /*---(check uid)----------------------*/
    rc = yEXEC_only_one (P_BASENAME, getpid (), 0.1, 20);
    DEBUG_PROG   yLOG_value    ("only_one"  , rc);
@@ -162,20 +167,20 @@ PROG__init              (int a_argc, char *a_argv [])
    BACK_init  ();
    RUN_init   ();
    /*---(configure)----------------------*/
+   MY.my_desk     =  0;
    MY.my_winid    = -1;
+   ystrlcpy (MY.my_cback, "", LEN_SHORT);
+   ystrlcpy (MY.my_cfore, "", LEN_SHORT);
    MY.my_eterm    = -1;
    MY.my_action   = '·';
    MY.my_report   = '·';
-   ystrlcpy (MY.my_back, "", LEN_SHORT);
-   ystrlcpy (MY.my_fore, "", LEN_SHORT);
+   ystrlcpy (MY.my_rback, "", LEN_SHORT);
+   ystrlcpy (MY.my_rfore, "", LEN_SHORT);
+   ystrlcpy (MY.my_rhint, "", LEN_SHORT);
+   MY.my_runtime  = '·';
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit     (__FUNCTION__);
    return 0;
-}
-
-char
-PROG__eterm_close       (void)
-{
 }
 
 char         /*--> process the command line arguments ----[ ------ [ ------ ]-*/
@@ -207,8 +212,12 @@ PROG__args              (int a_argc, char *a_argv [])
       /*---(foreground colors)-----------*/
       rc = FORE_arg_check (a);
       if (rc == 1)  continue;
+      /*---(hint)------------------------*/
+      rc = BASE_arg_check (a);
+      if (rc == 1)  continue;
       /*---(reporting)-------------------*/
-      if      (strcmp (a, "--identify") == 0)    { BASE_eterm_identify ('y');  exit (0); }
+      if      (strcmp (a, "--identify") == 0)     MY.my_action = ACT_IDENTIFY;
+      if      (strcmp (a, "--close"   ) == 0)     MY.my_action = ACT_CLOSE;
       /*> else if (strcmp (a, "--close"   ) == 0)    MY.my_identify = 'x';            <*/
       /*> else if (strcmp (a, "-w"        ) == 0)    MY.my_report   = 'w';               <*/
       /*> else if (strcmp (a, "--wide"    ) == 0)    MY.my_report = 'w';                 <* 
@@ -224,43 +233,26 @@ PROG__args              (int a_argc, char *a_argv [])
        *> else if (strcmp (a, "--runtime" ) == 0)    MY.my_report = 'r';                 <* 
        *> else if (strcmp (a, "-f"        ) == 0)    MY.my_report = 'f';                 <* 
        *> else if (strcmp (a, "--fullsome") == 0)    MY.my_report = 'f';                 <* 
-       else if (strcmp (a, "-q"        ) == 0)    MY.my_report = '!';                 <*/
-      else if (strcmp (a, "--quarter" ) == 0)    MY.my_report = '!';
-      else if (strcmp (a, "--backs"   ) == 0)    MY.my_report = 'b';
-      /*> else if (strcmp (a, "--spin"    ) == 0)    MY.my_back = '*';               <*/
-      else if (strcmp (a, "--export"  ) == 0)    MY.my_report = 'x';
+       *> else if (strcmp (a, "-q"        ) == 0)    MY.my_report = '!';                 <*/
       /*> else if (strcmp (a, "--update"  ) == 0)    MY.my_here   = 'u';              <*/
-      /*> else if (strcmp (a, "--pager"   ) == 0)    MY.my_report = 'p';              <*/
-      /*> else if (strcmp (a, "--1st"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  0; }   <* 
-       *> else if (strcmp (a, "--2nd"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  1; }   <* 
-       *> else if (strcmp (a, "--3rd"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  2; }   <* 
-       *> else if (strcmp (a, "--4th"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  3; }   <* 
-       *> else if (strcmp (a, "--5th"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  4; }   <* 
-       *> else if (strcmp (a, "--6th"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  5; }   <* 
-       *> else if (strcmp (a, "--7th"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  6; }   <* 
-       *> else if (strcmp (a, "--8th"     ) == 0)  { MY.my_report = 'p'; MY.my_desk   =  7; }   <*/
-      /*> else if (strcmp (a, "--big"     ) == 0)    MY.my_scale  = 0.500;            <*/
-      /*> else if (strcmp (a, "--large"   ) == 0)    MY.my_scale  = 0.400;            <*/
-      /*> else if (strcmp (a, "--medium"  ) == 0)    MY.my_scale  = 0.333;            <*/
-      /*> else if (strcmp (a, "--small"   ) == 0)    MY.my_scale  = 0.250;            <*/
-      /*> else if (strcmp (a, "--tiny"    ) == 0)    MY.my_scale  = 0.200;            <*/
-      /*> else if (strcmp (a, "--micro"   ) == 0)    MY.my_scale  = 0.100;            <*/
-      /*> else if (strcmp (a, "--nano"    ) == 0)    MY.my_scale  = 0.150;            <*/
-      /*> else if (strcmp (a, "--one"     ) == 0)  { MY.my_range = 1; MY.my_ygrid = 1; MY.my_xgrid = 1; }   <*/
-      /*> else if (strcmp (a, "--two"     ) == 0)  { MY.my_range = 2; MY.my_ygrid = 1; MY.my_xgrid = 2; }   <*/
-      /*> else if (strcmp (a, "--three"   ) == 0)  { MY.my_range = 3; MY.my_ygrid = 1; MY.my_xgrid = 3; }   <*/
-      /*> else if (strcmp (a, "--all"     ) == 0)  { MY.my_range = 8; MY.my_ygrid = 2; MY.my_xgrid = 4; }   <*/
-      /*> else if (strcmp (a, "--list"    ) == 0)    MY.my_list  = 'y';               <*/
-      /*> else if (strcmp (a, "--extra"   ) == 0)    MY.my_extra = 'y';               <*/
-      /*---(background)------------------*/
-      /*> else if (x_len == 1 && a [0] >= 'a' && a [0] <= 'z') strcpy (MY.my_back, a);   <* 
-       *> else if (x_len == 2 && strchr ("abcdefghijklmnopqrstuvwxyz", a [0]) != 0 &&    <* 
-       *>       strchr ("[-+]", a [1]) != NULL)                                          <* 
-       *>    ystrlcpy (MY.my_back, a, LEN_SHORT);                                        <*/
-      /*---(foreground)------------------*/
-      /*> else if (x_len == 2 && strchr ("0123456789abcdef", a [0]) != 0 &&           <* 
-       *>       strchr ("0123456789abcdef", a [1]) != 0)                              <* 
-       *>    ystrlcpy (MY.my_fore, a, LEN_SHORT);                                     <*/
+      else if (strcmp (a, "--quarter" ) == 0)    MY.my_report  = 'q';
+      else if (strcmp (a, "--backs"   ) == 0)    MY.my_report  = 'b';
+      else if (strcmp (a, "--fores"   ) == 0)    MY.my_report  = 'f';
+      else if (strcmp (a, "--runs"    ) == 0)    MY.my_report  = 'r';
+      /*> else if (strcmp (a, "--spin"    ) == 0)    MY.my_rback = '*';               <*/
+      else if (strcmp (a, "--export"  ) == 0)    MY.my_report  = 'x';
+      else if (strcmp (a, "--runtime" ) == 0)    MY.my_runtime = 'y';
+      /*---(transparency)----------------*/
+      else if (strcmp (a, "--off"     ) == 0)    printf ("\e]6;0;0\a");
+      else if (strcmp (a, "--on"      ) == 0)    printf ("\e]6;0;1\a");
+      /*---(foreground white)------------*/
+      else if (strcmp (a, "--white++" ) == 0)    printf ("\e]10;#ffffff\a");
+      else if (strcmp (a, "--white+"  ) == 0)    printf ("\e]10;#cccccc\a");
+      else if (strcmp (a, "--white"   ) == 0)    printf ("\e]10;#999999\a");
+      /*---(background black)------------*/
+      else if (strcmp (a, "--black++" ) == 0)    printf ("\e]11;#444444\a");
+      else if (strcmp (a, "--black+"  ) == 0)    printf ("\e]11;#222222\a");
+      else if (strcmp (a, "--black"   ) == 0)    printf ("\e]11;#000000\a");
       /*---(unknown)---------------------*/
       /*> else {                                                                      <* 
        *>    ystrlcpy (MY.my_shortcut, a, LEN_LABEL);                                 <* 
@@ -272,8 +264,8 @@ PROG__args              (int a_argc, char *a_argv [])
    DEBUG_ARGS   yLOG_value  ("arguments" , x_args);
    DEBUG_ARGS   yLOG_char   ("action"    , MY.my_action);
    DEBUG_ARGS   yLOG_char   ("report"    , MY.my_report);
-   DEBUG_ARGS   yLOG_info   ("back_req"  , MY.my_back);
-   DEBUG_ARGS   yLOG_info   ("fore_req"  , MY.my_fore);
+   DEBUG_ARGS   yLOG_info   ("back_req"  , MY.my_rback);
+   DEBUG_ARGS   yLOG_info   ("fore_req"  , MY.my_rfore);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -297,81 +289,6 @@ PROG__begin             (void)
    int         n           =   -1;
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(new terminal action)------------*/
-   /*> if (MY.my_identify == 'y') {                                                                         <* 
-    *>    printf ("identifying\n");                                                                         <* 
-    *>    system ("wmctrl -l -G | grep \"Eterm 0.9.7\" | grep \"0    0    .... 20  \" > /tmp/theia.txt");   <* 
-    *>    c = yENV_lines (x_file);                                                                          <* 
-    *>    if (c > 0)  f = fopen (x_file, "rt");                                                             <* 
-    *>    if (f != NULL) {                                                                                  <* 
-    *>       printf ("theia --identify\n");                                                                 <* 
-    *>       printf ("   found %d lines\n", c);;                                                            <* 
-    *>       fgets (x_recd, LEN_RECD, f);                                                                   <* 
-    *>       rc = fclose (f);                                                                               <* 
-    *>       l = strlen (x_recd);                                                                           <* 
-    *>       if (l > 1 && x_recd [l - 1] == '\n')  x_recd [--l] = '\0';                                     <* 
-    *>       printf ("   returned å%sæ\n", x_recd);                                                         <* 
-    *>       if (l > 0) {                                                                                   <* 
-    *>          sprintf (x_ref, "%-10.10s", x_recd);                                                        <* 
-    *>          printf ("   window   å%sæ\n", x_ref);                                                       <* 
-    *>          sprintf (t, "%-4.4s", x_recd + 24);                                                         <* 
-    *>          printf ("   width    å%sæ\n", t);                                                           <* 
-    *>          c  = atoi (t);                                                                              <* 
-    *>          if (c >= 592 && c <= 742) {                                                                 <* 
-    *>             sprintf (MY.my_back, "%c", (c - 592) / 6 + 'a');                                     <* 
-    *>             printf ("   back      %s¦", MY.my_back);                                            <* 
-    *>          }                                                                                           <* 
-    *>          if (strcmp (MY.my_back, "z") == 0) {                                                    <* 
-    *>             rc = EXIM_read  ('y');                                                                   <* 
-    *>             printf ("read %d\n", rc);                                                                <* 
-    *>             DEBUG_PROG   yLOG_value   ("read"      , rc);                                            <* 
-    *>             n  = RUN_by_sticky (x_ref);                                                              <* 
-    *>             printf ("sticky %d\n", n);                                                               <* 
-    *>             DEBUG_PROG   yLOG_value   ("n"         , n);                                             <* 
-    *>             if (n >= 0) {                                                                            <* 
-    *>                DEBUG_PROG   yLOG_note    ("already exists");                                         <* 
-    *>                DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                             <* 
-    *>                return 1;                                                                             <* 
-    *>             }                                                                                        <* 
-    *>             RUN_reinit ();                                                                           <* 
-    *>             strcpy (MY.my_back, "k");                                                            <* 
-    *>             sprintf (x_recd, "wmctrl -i -r %s -e 0,350,720,709,30  2>&1 > /dev/null", x_ref);        <* 
-    *>             system (x_recd);                                                                         <* 
-    *>             sprintf (x_recd, "wmctrl -i -r %s -b add,sticky        2>&1 > /dev/null", x_ref);        <* 
-    *>             system (x_recd);                                                                         <* 
-    *>             sprintf (x_recd, "wmctrl -i -r %s -b add,above         2>&1 > /dev/null", x_ref);        <* 
-    *>             printf ("system window\n");                                                              <* 
-    *>          } else {                                                                                    <* 
-    *>             sprintf (x_recd, "wmctrl -i -r %s -e 0,150,100,529,383 2>&1 > /dev/null", x_ref);        <* 
-    *>          }                                                                                           <* 
-    *>          system (x_recd);                                                                            <* 
-    *>       }                                                                                              <* 
-    *>    }                                                                                                 <* 
-    *>    ystrlcpy (MY.my_fore, "95", LEN_SHORT);                                                       <* 
-    *> }                                                                                                    <*/
-   /*> if (MY.my_identify == 'x') {                                                             <* 
-    *>    DEBUG_PROG   yLOG_note    ("updating after close of eterm window");                   <* 
-    *>    rc = EXIM_read  ('y');                                                                <* 
-    *>    rc = yEXEC_find_my_eterm (getpid (), &(MY.my_eterm));                                 <* 
-    *>    DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);                                        <* 
-    *>    --rce;  if (rc < 0) {                                                                 <* 
-    *>       DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);                                    <* 
-    *>       return rce;                                                                        <* 
-    *>    }                                                                                     <* 
-    *>    DEBUG_PROG   yLOG_value    ("eterm"     , MY.my_eterm);                               <* 
-    *>    rc = RUN_by_eterm (MY.my_eterm, NULL, NULL, NULL, NULL);                              <* 
-    *>    DEBUG_PROG   yLOG_value    ("by_eterm"  , rc);                                        <* 
-    *>    --rce;  if (rc < 0) {                                                                 <* 
-    *>       DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);                                    <* 
-    *>       return rce;                                                                        <* 
-    *>    }                                                                                     <* 
-    *>    n = rc;                                                                               <* 
-    *>    rc = RUN_clear  (n);                                                                  <* 
-    *>    /+> rc = RUN_gather ();                                                         <+/   <* 
-    *>    rc = EXIM_write ('y');                                                                <* 
-    *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                             <* 
-    *>    return 1;                                                                             <* 
-    *> }                                                                                        <*/
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -431,6 +348,13 @@ PROG_dawn               (void)
    char        x_desk      =    0;
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(get X11 connected)--------------*/
+   rc = yX11_start_unit ();
+   DEBUG_PROG   yLOG_value    ("start"     , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(configure)----------------------*/
    rc = CONF_read ('y');
    DEBUG_PROG   yLOG_value    ("conf"      , rc);
@@ -445,34 +369,53 @@ PROG_dawn               (void)
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   /*---(find all eterms)----------------*/
+   rc = YEXEC_get_eterms ();
+   DEBUG_PROG   yLOG_value    ("eterms"    , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(add eterm details)--------------*/
+   rc = YEXEC_detail_out ();
+   DEBUG_PROG   yLOG_value    ("detail"    , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(add visual data)----------------*/
+   rc = YX11_gather_visual ();
+   DEBUG_PROG   yLOG_value    ("visual"    , rc);
+   if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(get my eterm)-------------------*/
-   /*> rc = yEXEC_find_my_eterm (getpid (), &(MY.my_eterm));                          <* 
-    *> DEBUG_PROG   yLOG_value    ("my_eterm"  , rc);                                 <* 
-    *> --rce;  if (rc < 0) {                                                          <* 
-    *>    DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);                             <* 
-    *>    return rce;                                                                 <* 
-    *> }                                                                              <*/
-   /*> DEBUG_PROG   yLOG_value    ("eterm"     , MY.my_eterm);                        <*/
+   rc = yEXEC_find_my_eterm (getpid (), &(MY.my_eterm));
+   DEBUG_PROG   yLOG_value    ("eterm"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_value    ("my_eterm"  , MY.my_eterm);
    /*---(get my winid)-------------------*/
-   /*> rc = RUN_by_eterm (MY.my_eterm, &(MY.my_winid), NULL, NULL, NULL);             <* 
-    *> DEBUG_PROG   yLOG_value    ("by_eterm"  , rc);                                 <* 
-    *> --rce;  if (rc < 0) {                                                          <* 
-    *>    DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);                             <* 
-    *>    return rce;                                                                 <* 
-    *> }                                                                              <*/
-   /*> n = rc;                                                                        <*/
-   /*> yX11_win_whoami (&(MY.my_winid), &(MY.my_desk), NULL, NULL, NULL, NULL);       <*/
-   /*> printf ("MY.desk  = %d\n", MY.my_desk);                                           <*/
-   /*> yX11_win_whoami (&(MY.my_winid), &x_desk, NULL, NULL, NULL, NULL);          <*/
-   /*> printf ("MY.my_winid   = %ld (%1d) %s\n", MY.my_winid, x_desk, x_name);                  <*/
-   /*> sprintf (t, "wmctrl -i -r %ld -T \"YOU ARE HERE\"", MY.my_winid);                   <* 
-    *> system (t);                                                                    <*/
-   /*> RUN_gather ();                                                              <*/
-   /*> printf ("rpid     = %d\n", getpid ());                                         <*/
-   /*> printf ("my my_eterm = %d\n", MY.my_eterm);                                          <*/
-   /*> printf ("back     = %c\n", MY.my_back_act);                                       <*/
-   /*> printf ("fore     = %s\n", MY.my_fore_act);                                       <*/
-   /*> BACK_report ("(stdout)");                                                          <*/
+   rc = RUN_by_eterm (MY.my_eterm, &(MY.my_winid), MY.my_cback, MY.my_cfore, NULL);
+   DEBUG_PROG   yLOG_value    ("winid"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_value    ("my_winid"  , MY.my_winid);
+   DEBUG_PROG   yLOG_info     ("my_cback"  , MY.my_cback);
+   DEBUG_PROG   yLOG_info     ("my_cfore"  , MY.my_cfore);
+   /*---(get my desktop)-----------------*/
+   rc = yX11_desk_whoami  (&(MY.my_desk), NULL, NULL, NULL, NULL, NULL);
+   DEBUG_PROG   yLOG_value    ("whoami"    , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr    (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_PROG   yLOG_value    ("my_desk"   , MY.my_desk);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -481,10 +424,16 @@ PROG_dawn               (void)
 char
 PROG__actions           (char a_action)
 {
+   /*---(locals)-----------+-----+-----+-*/
+   char        rc          =    0;
+   long        x_winid     =    0;
+   /*---(dispatch actions)---------------*/
    switch (a_action) {
-   case 'i' : /*······ new window ······*/
+   case ACT_IDENTIFY : /*······ new window ······*/
+      rc = BASE_eterm_identify ('y');
       break;
-   case 'x' : /*······ win closes ······*/
+   case ACT_CLOSE    : /*······ win closes ······*/
+      /* alias of "exit" calls "ySHELL_exit" which calls "theia --close" */
       break;
    case 'u' : /*····· pure update ······*/
       break;
@@ -494,8 +443,13 @@ PROG__actions           (char a_action)
       break;
    case 'r' : /*····· reset hints ······*/
       break;
+   case ACT_GOTO     : /*····· goto window ······*/
+      rc = RUN_by_hint   (MY.my_rhint, &x_winid, NULL, NULL, NULL, NULL);
+      rc = yX11_win_goto (x_winid);
+      break;
    }
-   return 0;
+   /*---(complete)-----------------------*/
+   return rc;
 }
 
 char
@@ -521,6 +475,8 @@ PROG__colors            (char a_back [LEN_SHORT], char a_fore [LEN_SHORT])
          DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
+      ystrlcpy (MY.my_cback, a_back, LEN_SHORT);
+      RUN_add_colors ('y', MY.my_eterm, a_back, NULL);
    }
    /*---(set fore)-----------------------*/
    DEBUG_PROG   yLOG_info    ("a_fore"    , a_fore);
@@ -535,6 +491,8 @@ PROG__colors            (char a_back [LEN_SHORT], char a_fore [LEN_SHORT])
          DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
+      ystrlcpy (MY.my_cfore, a_fore, LEN_SHORT);
+      RUN_add_colors ('y', MY.my_eterm, NULL, a_fore);
    }
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
@@ -546,12 +504,16 @@ PROG__reports           (char a_report)
 {
    switch (a_report) {
    case 'q' : /*······· quarter ········*/
+      RPTG_quarter (MY.my_cfore);
       break;
    case 'b' : /*····· backgrounds ······*/
+      BACK_report  ('y');
       break;
    case 'f' : /*····· foregrounds ······*/
+      FORE_report  ('y');
       break;
    case 'r' : /*······· run-time ·······*/
+      RUN_report   ('y');
       break;
    }
    return 0;
@@ -601,7 +563,7 @@ PROG_pseudo             (int a_argc, char *a_argv [])
       return rce;
    }
    /*---(check colors)-------------------*/
-   rc = PROG__colors  (MY.my_back, MY.my_fore);
+   rc = PROG__colors  (MY.my_rback, MY.my_rfore);
    DEBUG_PROG   yLOG_value    ("colors"    , rc);
    --rce;  if (rc <  0) {
       PROG_shutdown  ();
@@ -616,24 +578,6 @@ PROG_pseudo             (int a_argc, char *a_argv [])
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(run)----------------------------*/
-   /*> DEBUG_PROG   yLOG_char     ("report"    , MY.my_report);                       <*/
-   /*> switch (MY.my_report) {                                                        <* 
-    *> case  '·' : break;                                                             <* 
-    *> case  '!' : REPORT_quarter ("95");      break;                                 <* 
-    *> case  'b' : BACK_report ("(stdout)");              break;                      <* 
-    *> }                                                                              <*/
-   /*> if (strcmp (MY.my_shortcut, "") != 0) {                                        <* 
-    *>    DEBUG_PROG   yLOG_note     ("running a goto");                              <* 
-    *>    DEBUG_PROG   yLOG_info     ("shortcut"  , MY.my_shortcut);                  <* 
-    *>    n = RUN_by_purpose (MY.my_shortcut, NULL, NULL, NULL, NULL, NULL);          <* 
-    *>    DEBUG_PROG   yLOG_value    ("n"         , n);                               <* 
-    *>    if (n >= 0) {                                                               <* 
-    *>       DEBUG_PROG   yLOG_value    ("r_winid"   , G_runs [n].ru_winid);          <* 
-    *>       rc = yX11_win_goto (G_runs [n].ru_winid);                                <* 
-    *>       DEBUG_PROG   yLOG_value    ("goto"       , rc);                          <* 
-    *>    }                                                                           <* 
-    *> }                                                                              <*/
    /*---(post_run)-----------------------*/
    rc = PROG_dusk    ();
    DEBUG_PROG   yLOG_value    ("dusk"      , rc);
@@ -643,8 +587,6 @@ PROG_pseudo             (int a_argc, char *a_argv [])
    /*---(complete)-----------------------*/
    return rc;
 }
-
-
 
 char
 PROG_dusk               (void)
@@ -656,20 +598,7 @@ PROG_dusk               (void)
    char        m           =    0;
    /*---(begin)--------------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(configure)----------------------*/
-   if (MY.my_eterm > 0) {
-      if (strcmp (MY.my_back, "·") != NULL || strcmp (MY.my_fore, "·") != NULL) {
-         n = RUN_by_eterm (MY.my_eterm, NULL, NULL, NULL, NULL);
-         if (strcmp (MY.my_back, "·") != NULL) {
-            m = BACK_by_abbr  (MY.my_back, NULL, NULL, NULL, NULL, NULL);
-            ystrlcpy (G_runs [n].ru_back, G_backs [m].bg_terse, LEN_TERSE);
-         }
-         if (strcmp (MY.my_fore, "·") != NULL) {
-            m = FORE_by_abbr (MY.my_fore, 0, NULL, NULL, NULL, NULL, NULL);
-            ystrlcpy (G_runs [n].ru_fore, G_fores [m].fg_abbr, LEN_TERSE);
-         }
-      }
-   }
+   /*---(export)-------------------------*/
    EXIM_write ('y');
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
@@ -689,8 +618,14 @@ PROG__end               (void)
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   llong       x_msec      =    0;
    /*---(shutdown)--------------------*/
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(log start time)-----------------*/
+   x_msec = yENV_mend ();
+   DEBUG_PROG   yLOG_char     ("runtime"   , MY.my_runtime);
+   if (MY.my_runtime == 'y')  printf ("runtime in msec = %lld\n", x_msec);
+   DEBUG_PROG   yLOG_ullong   ("x_msec"    , x_msec);
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;

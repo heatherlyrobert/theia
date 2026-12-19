@@ -220,15 +220,15 @@ RPTG__layout       (char n, char a_fg, char a_type)
 }
 
 char         /*--> show a narrow display of the scheme ---[ ------ [ ------ ]-*/
-REPORT_quarter     (char *a_refno)
+RPTG_quarter            (char a_fore [LEN_SHORT])
 {
    char        rce         =  -10;
    char        n           =    0;
    char        i           =    0;
    char        x_fg        =    0;
    DEBUG_PROG  yLOG_enter   (__FUNCTION__);
-   DEBUG_PROG  yLOG_info    ("a_refno"   , a_refno);
-   n = FORE_by_abbr (a_refno, 0, NULL, NULL, NULL, NULL, NULL);
+   DEBUG_PROG  yLOG_info    ("a_fore"    , a_fore);
+   n = FORE_by_abbr (a_fore, 0, NULL, NULL, NULL, NULL, NULL);
    DEBUG_PROG  yLOG_value   ("n"         , n);
    if (n < 0)  n = 0;
    --rce;  if (n < 0) {
@@ -256,3 +256,4 @@ REPORT_quarter     (char *a_refno)
    return 0;
 }
 
+static void      o___END_OF_CODE_____________o (void) {;}

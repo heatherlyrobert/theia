@@ -85,8 +85,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, running every day in production"
 #define     P_VERMINOR  "1.1-, update standard"
-#define     P_VERNUM    "1.1l"
-#define     P_VERTXT    "added arg_check to BACK/FORE and setting to program (unit-tested)"
+#define     P_VERNUM    "1.1m"
+#define     P_VERTXT    "theia now produces short run report and takes hints to GOTO windows ;))"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -311,17 +311,29 @@ extern tRUN   G_runs    [MAX_RUN];
 extern int    G_nrun;
 extern int    G_crun;
 
-#define     FILE_FIFO      "/dev/theia.fifo"
+
+#define     ACT_IDENTIFY    'i'
+#define     ACT_CLOSE       'x'
+
+#define     ACT_GOTO        'G'
+#define     ACT_BRING       'B'
+
 
 typedef    struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(arguments)------------*/
-   int         my_winid;
-   int         my_eterm;
-   char        my_action;
-   char        my_report;
-   char        my_back     [LEN_SHORT];
-   char        my_fore     [LEN_SHORT];
+   char        my_desk;                     /* desktop of current eterm       */
+   int         my_winid;                    /* winid   "     "      "         */
+   int         my_hex      [LEN_TERSE];     /* hex     "     "      "         */
+   char        my_cback    [LEN_SHORT];     /* back    "     "      "         */
+   char        my_cfore    [LEN_SHORT];     /* fore    "     "      "         */
+   int         my_eterm;                    /* pid     "     "      "         */
+   char        my_action;                   /* requested action               */
+   char        my_report;                   /*     "     report               */
+   char        my_rback    [LEN_SHORT];     /*     "     background           */
+   char        my_rfore    [LEN_SHORT];     /*     "     foreground           */
+   char        my_rhint    [LEN_SHORT];     /*     "     hint                 */
+   char        my_runtime;                  /* runtime duration in msec       */
    /*---(files)----------------*/
 };
 extern tACCESSOR MY;
@@ -354,12 +366,14 @@ char        CONF_read               (char a_real);
 
 
 
-/*===[[ theia_base.c ]]=============(14)======================================*/
-/*········´ ´············start-up·´ ´·········································*/
+/*===[[ theia_base.c ]]=============(·5)======================================*/
+/*········´ ´·············program·´ ´···(·1)··································*/
+char        BASE_arg_check          (char a_arg  [LEN_HUND]);
+/*········´ ´············start-up·´ ´···(·2)··································*/
 char        BASE_term_type          (void);
 char        BASE_eterm_identify     (char a_real);
-/*········´ ´··············output·´ ´·········································*/
-char        BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_critical [LEN_LABEL], FILE **b_file);
+/*········´ ´··············output·´ ´···(·2)··································*/
+char        BASE_header             (char a_file [LEN_PATH], char a_title [LEN_HUND], char a_labels [LEN_HALF], char a_sizing [LEN_HALF], char a_context [LEN_LABEL], FILE **b_file);
 char        BASE_footer             (int a_count, int a_total, FILE **b_file);
 /*········´ ´················DONE·´ ´·········································*/
 
@@ -431,19 +445,26 @@ short       RUN_by_winid            (long a_winid, char r_back [LEN_TERSE], char
 short       RUN_by_purpose          (char a_purpose [LEN_LABEL], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
 short       RUN_by_hint             (char a_hint [LEN_SHORT], long *r_winid, char r_back [LEN_TERSE], char r_fore [LEN_SHORT], int *r_eterm, char d_entry [LEN_HALF]);
 /*········´ ´··············create·´ ´···(·3)··································*/
+char        RUN_add_from_exim       (char a_hint [LEN_SHORT], long a_winid, char a_hex [LEN_TERSE], char a_back [LEN_TERSE], char a_fore [LEN_SHORT], int a_rpid);
 char        RUN_add_eterm           (int a_rpid);
 char        RUN_add_yexec           (int a_rpid, long a_winid, char a_tty [LEN_LABEL], int a_bash, char a_lvl, int a_use, char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char a_type, char a_purpose [LEN_LABEL]);
 char        RUN_add_colors          (char a_force, int a_rpid, char a_theia_bg [LEN_TERSE], char a_theia_fg [LEN_SHORT]);
-char        RUN_add_yx11            (int a_rpid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND]);
+char        RUN_add_yx11            (long a_winid, char a_desk, short a_left, short a_topp, char a_scrn, char a_locn, short a_wide, short a_tall, char a_size, char a_title [LEN_HUND]);
 /*········´ ´················exim·´ ´···(·4)··································*/
 char        RUN_max_hint_reset      (void);
 char        RUN_max_hint_set        (char a_hint [LEN_SHORT]);
 char*       RUN_max_hint_get        (void);
+char        RUN_prev_clear          (void);
+char        RUN_prev_set            (char a_prev [LEN_SHORT]);
+char*       RUN_prev_get            (void);
 /*········´ ´···········reporting·´ ´···(·4)··································*/
 char*       RUN__entry              (char a_type, int n);
 char*       RUN_titles              (void);
 char*       RUN_empty               (void);
 char*       RUN_entry               (int n);
+/*········´ ´··············output·´ ´···(·2)··································*/
+char*       RUN__entry_short        (int n);
+char        RUN_report              (char a_real);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -458,32 +479,28 @@ char        EXIM_write              (char a_real);
 
 
 /*===[[ theia_yEXEC.c ]]============(·3)======================================*/
+/*········´ ´··············gather·´ ´·········································*/
+char        YEXEC__get_list         (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid);
+char        YEXEC_get_eterms        (void);
 /*········´ ´···········inventory·´ ´·········································*/
 char        YEXEC__classify         (char a_pubname [LEN_LABEL], char a_cmdline [LEN_RECD], char *r_type, char r_purpose [LEN_LABEL]);
-char        YEXEC__inventory        (int a_rpid, char a_pubname [LEN_TITLE], char a_cmdline [LEN_RECD], char a_state, int a_ppid);
-char        YEXEC_get_list          (void);
+char        YEXEC__detail           (int a_rpid);
+char        YEXEC_detail_out        (void);
 /*········´ ´················DONE·´ ´·········································*/
 
 
 
 /*===[[ theia_yEXEC.c ]]============(·1)======================================*/
 /*········´ ´···········inventory·´ ´·········································*/
-char        YX11_gather             (void);
+char        YX11_gather_visual      (void);
 /*········´ ´················DONE·´ ´·········································*/
 
 
-/*===[[ theia_run.c ]]========================================================*/
-/*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
-/*---(program)--------------*/
-/*---(search)---------------*/
-char        RUN_by_sticky           (char a_ref [LEN_LABEL]);
-/*---(create)---------------*/
-/*---(exim)-----------------*/
-char        RUN__add_eterm          (int a_rpid, cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_state, int a_ppid);
-char        RUN__read               (char a_unit, cchar a_name [LEN_PATH]);
-char        RUN__classify           (cchar a_title [LEN_HUND], cchar a_pubname [LEN_LABEL], cchar a_cmdline [LEN_RECD], cchar a_note [LEN_LABEL]);
-/*> char        RUN_gather              (void);                                       <*/
-/*---(done)-----------------*/
+
+/*===[[ theia_rptg.c ]]=============(·3)======================================*/
+/*········´ ´·····················´ ´·········································*/
+char        RPTG_quarter            (char a_fore [LEN_SHORT]);
+/*········´ ´················DONE·´ ´·········································*/
 
 
 

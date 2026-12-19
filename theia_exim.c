@@ -145,25 +145,31 @@ EXIM__handler           (char a_recd [LEN_RECD])
       return rce;
    }
    /*---(check for exist/append)------*/
-   x_exist = RUN_by_winid (x_winid, NULL, NULL, NULL, NULL);
-   if (x_exist >= 0)  n = x_exist;
+   /*> x_exist = RUN_by_winid (x_winid, NULL, NULL, NULL, NULL);                      <* 
+    *> if (x_exist >= 0)  n = x_exist;                                                <*/
    /*---(save out)--------------------*/
-   ystrlcpy  (G_runs [n].ru_hint, x_hint, LEN_SHORT);
-   DEBUG_CONF   yLOG_info    ("ru_hint"   , G_runs [n].ru_hint);
-   G_runs [n].ru_winid = x_winid;
-   DEBUG_CONF   yLOG_value   ("ru_winid"  , G_runs [n].ru_winid);
-   ystrlcpy  (G_runs [n].ru_hex , x_hex , LEN_LABEL);
-   DEBUG_CONF   yLOG_info    ("ru_hex"    , G_runs [n].ru_hex);
-   ystrlcpy  (G_runs [n].ru_back, x_back, LEN_TERSE);
-   DEBUG_CONF   yLOG_info    ("ru_back"   , G_runs [n].ru_back);
-   ystrlcpy  (G_runs [n].ru_fore, x_fore, LEN_TERSE);
-   DEBUG_CONF   yLOG_info    ("ru_fore"   , G_runs [n].ru_fore);
-   G_runs [n].ru_eterm = x_eterm;
-   DEBUG_CONF   yLOG_value   ("ru_eterm"  , G_runs [n].ru_eterm);
-   /*---(mark imported)---------------*/
-   G_runs [n].ru_imported = '°';
-   /*---(advance)---------------------*/
-   if (n == G_nrun)  ++G_nrun;
+   rc = RUN_add_from_exim (x_hint, x_winid, x_hex, x_back, x_fore, x_eterm);
+   DEBUG_CONF   yLOG_value   ("add"       , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_CONF   yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   /*> ystrlcpy  (G_runs [n].ru_hint, x_hint, LEN_SHORT);                             <* 
+    *> DEBUG_CONF   yLOG_info    ("ru_hint"   , G_runs [n].ru_hint);                  <* 
+    *> G_runs [n].ru_winid = x_winid;                                                 <* 
+    *> DEBUG_CONF   yLOG_value   ("ru_winid"  , G_runs [n].ru_winid);                 <* 
+    *> ystrlcpy  (G_runs [n].ru_hex , x_hex , LEN_LABEL);                             <* 
+    *> DEBUG_CONF   yLOG_info    ("ru_hex"    , G_runs [n].ru_hex);                   <* 
+    *> ystrlcpy  (G_runs [n].ru_back, x_back, LEN_TERSE);                             <* 
+    *> DEBUG_CONF   yLOG_info    ("ru_back"   , G_runs [n].ru_back);                  <* 
+    *> ystrlcpy  (G_runs [n].ru_fore, x_fore, LEN_TERSE);                             <* 
+    *> DEBUG_CONF   yLOG_info    ("ru_fore"   , G_runs [n].ru_fore);                  <* 
+    *> G_runs [n].ru_eterm = x_eterm;                                                 <* 
+    *> DEBUG_CONF   yLOG_value   ("ru_eterm"  , G_runs [n].ru_eterm);                 <* 
+    *> /+---(mark imported)---------------+/                                          <* 
+    *> G_runs [n].ru_imported = '°';                                                  <* 
+    *> /+---(advance)---------------------+/                                          <* 
+    *> if (n == G_nrun)  ++G_nrun;                                                    <*/
    /*---(complete)-----------------------*/
    DEBUG_CONF   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -182,6 +188,7 @@ EXIM_read               (char a_real)
    int         x_read      =    0;
    int         x_accept    =    0;
    char        x_hint      [LEN_SHORT] = "";
+   char        x_prev      [LEN_SHORT] = "";
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
    DEBUG_FILE   yLOG_char    ("a_real"    , a_real);
@@ -189,20 +196,6 @@ EXIM_read               (char a_real)
    if (a_real == 'y')   strcpy (x_file, THEIA_RUNTIME);
    else                 strcpy (x_file, THEIA_URUNTIME);
    DEBUG_FILE   yLOG_info    ("x_file"    , x_file);
-   /*---(purge current)------------------*/
-   DEBUG_FILE   yLOG_note    ("reinitializeing run");
-   rc = RUN_reinit ();
-   DEBUG_FILE   yLOG_value   ("purge"     , rc);
-   /*---(add all eterms)-----------------*/
-   /*> if (a_real == 'y') {                                                           <* 
-    *>    rc = YEXEC_get_list  ();                                                    <* 
-    *>    DEBUG_FILE   yLOG_value   ("eterms"    , rc);                               <* 
-    *>    --rce;  if (rc < 0)  {                                                      <* 
-    *>       DEBUG_FILE   yLOG_exit    (__FUNCTION__);                                <* 
-    *>       return rce;                                                              <* 
-    *>    }                                                                           <* 
-    *> }                                                                              <*/
-   /*> DEBUG_FILE   yLOG_value   ("found"     , G_nrun);                              <*/
    /*---(check file)---------------------*/
    rc = yENV_exists (x_file);
    DEBUG_PROG   yLOG_char    ("exists"    , rc);
@@ -241,9 +234,12 @@ EXIM_read               (char a_real)
       /*> DEBUG_PROG   yLOG_complex ("x_recd"    , "%3då%sæ", x_len, x_recd);         <*/
       /*---(look for hind max)-----------*/
       if (x_recd [0] == '#') {
+         /*   #ñ critical·´··åmax=ap,prv=--æ   */
          if (x_recd [1] != 'ñ')  continue;
-         sprintf (x_hint, "%-2.2s", x_recd + 16);
+         sprintf (x_hint, "%-2.2s", x_recd + 20);
          RUN_max_hint_set (x_hint);
+         sprintf (x_prev, "%-2.2s", x_recd + 27);
+         RUN_prev_set     (x_prev);
          continue;
       }
       /*---(handle the record)-----------*/
@@ -279,6 +275,7 @@ EXIM_write               (char a_real)
    char       *x_title     = "inventory of current eterm run-time data";
    char        x_labels    [LEN_HALF]  = "";
    char        x_sizing    [LEN_HALF]  = "";
+   char        x_context   [LEN_LABEL] = "";
    /*---(header)-------------------------*/
    DEBUG_FILE   yLOG_enter   (__FUNCTION__);
    DEBUG_FILE   yLOG_char    ("a_real"    , a_real);
@@ -287,9 +284,10 @@ EXIM_write               (char a_real)
    else                 strcpy (x_file, THEIA_URUNTIME);
    DEBUG_FILE   yLOG_info    ("x_file"    , x_file);
    /*---(header)-------------------------*/
-   ystrlcpy (x_labels, RUN__entry ('F', -3), LEN_HALF);
-   ystrlcpy (x_sizing, RUN__entry ('F', -1), LEN_HALF);
-   rc = BASE_header (x_file, x_title, x_labels, x_sizing, RUN_max_hint_get (), &f);
+   ystrlcpy (x_labels, RUN__entry ('f', -3), LEN_HALF);
+   ystrlcpy (x_sizing, RUN__entry ('f', -1), LEN_HALF);
+   sprintf (x_context, "max=%-2.2s,prv=%-2.2s", RUN_max_hint_get (), RUN_prev_get ());
+   rc = BASE_header (x_file, x_title, x_labels, x_sizing, x_context, &f);
    DEBUG_PROG   yLOG_value   ("header"    , rc);
    --rce;  if (rc < 0 || f == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
